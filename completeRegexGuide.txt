@@ -1,0 +1,3373 @@
+# Regular Expressions - Complete Reference Guide with Explanations
+
+https://regex-pro.netlify.app
+
+## Regex Fundamentals
+
+### 1. Delimiters
+**Explanation:** Delimiters are special characters that mark where your regex pattern begins and ends. In different programming languages, these can vary.
+
+**Examples:**
+- JavaScript: `/pattern/` (forward slashes)
+- Python: `r'pattern'` (string with r prefix)
+- PHP: `/pattern/` or `#pattern#`
+
+```javascript
+// JavaScript example
+const regex = /hello/;
+```
+
+---
+
+### 2. Literal Characters
+**Explanation:** These are ordinary characters that match themselves exactly. They don't have any special meaning in regex.
+
+**Examples:**
+```javascript
+/cat/        // Matches "cat"
+/hello123/   // Matches "hello123"
+/John/       // Matches "John"
+```
+
+**Use Case:** When you want to find exact text matches.
+
+---
+
+### 3. Meta-Characters
+**Explanation:** Special characters that have specific functions in regex rather than matching themselves literally.
+
+**The 12 Meta-Characters:** `. ^ $ * + ? { } [ ] \ | ( )`
+
+```javascript
+/./      // Dot has special meaning (matches any character)
+/\./     // Backslash escapes it to match literal dot
+```
+
+---
+
+### 4. Dot (`.`) Metacharacter
+**Explanation:** The dot matches ANY single character except line breaks (newlines).
+
+**Examples:**
+```javascript
+/c.t/    // Matches: "cat", "cot", "c9t", "c@t"
+         // Does NOT match: "ct" (needs a character between)
+
+/a.b.c/  // Matches: "a1b2c", "axbyc"
+```
+
+**Real-world use:**
+```javascript
+const text = "The cat and the cot are here.";
+text.match(/c.t/g);  // Returns: ["cat", "cot"]
+```
+
+---
+
+### 5. Backslash (`\`) Metacharacter
+**Explanation:** The backslash serves two purposes:
+1. **Escape special characters** to treat them literally
+2. **Create special sequences** for common patterns
+
+**Examples:**
+```javascript
+// Escaping special characters
+/\./     // Matches literal dot "."
+/\*/     // Matches literal asterisk "*"
+/\(/     // Matches literal parenthesis "("
+
+// Special sequences
+/\n/     // Matches newline
+/\t/     // Matches tab
+/\d/     // Matches any digit
+```
+
+**Real-world use:**
+```javascript
+const price = "Price: $19.99";
+price.match(/\$\d+\.\d+/);  // Matches: "$19.99"
+```
+
+---
+
+## 6. Flags/Modifiers
+
+### `g` - Global Flag
+**Explanation:** Without `g`, regex stops after finding the first match. With `g`, it finds all matches.
+
+```javascript
+const text = "cat bat cat rat";
+
+// WITHOUT global flag
+text.match(/cat/);     // Returns: ["cat"] (only first match)
+
+// WITH global flag
+text.match(/cat/g);    // Returns: ["cat", "cat"] (all matches)
+```
+
+---
+
+### `i` - Case-Insensitive Flag
+**Explanation:** Makes the pattern match regardless of letter case.
+
+```javascript
+const text = "Hello HELLO hello";
+
+// Case-sensitive (default)
+text.match(/hello/g);   // Returns: ["hello"] (only lowercase)
+
+// Case-insensitive
+text.match(/hello/gi);  // Returns: ["Hello", "HELLO", "hello"]
+```
+
+---
+
+### `m` - Multi-line Flag
+**Explanation:** Changes how `^` and `$` anchors work. With `m`, they match at line breaks, not just string start/end.
+
+```javascript
+const text = `First line
+Second line
+Third line`;
+
+// WITHOUT multiline
+text.match(/^S/);      // Returns: null (S is not at string start)
+
+// WITH multiline
+text.match(/^S/m);     // Returns: ["S"] (S is at line start)
+```
+
+---
+
+### `s` - DotAll Flag
+**Explanation:** Allows the dot (`.`) to match newline characters, which it normally doesn't.
+
+```javascript
+const text = "Hello\nWorld";
+
+// WITHOUT dotAll
+text.match(/Hello.World/);   // Returns: null
+
+// WITH dotAll
+text.match(/Hello.World/s);  // Returns: ["Hello\nWorld"]
+```
+
+---
+
+### `u` - Unicode Flag
+**Explanation:** Enables proper handling of Unicode characters, including emojis and special symbols.
+
+Unicode
+There are several reasons why someone might choose to use Unicode code points in regex patterns:
+
+Latin Letter 'A' and Greek Letter 'Alpha'
+Latin Capital Letter A: A (U+0041)
+Greek Capital Letter Alpha: Α (U+0391)
+Latin Letter 'B' and Greek Letter 'Beta'
+Latin Capital Letter B: B (U+0042)
+Greek Capital Letter Beta: Β (U+0392)
+Latin Letter 'E' and Greek Letter 'Epsilon'
+Latin Capital Letter E: E (U+0045)
+Greek Capital Letter Epsilon: Ε (U+0395)
+Latin Letter 'I' and Greek Letter 'Iota'
+Latin Capital Letter I: I (U+0049)
+Greek Capital Letter Iota: Ι (U+0399)
+Latin Letter 'O' and Greek Letter 'Omicron'
+Latin Capital Letter O: O (U+004F)
+Greek Capital Letter Omicron: Ο (U+039F)
+Latin Letter 'P' and Greek Letter 'Rho'
+Latin Capital Letter P: P (U+0050)
+Greek Capital Letter Rho: Ρ (U+03A1)
+Latin Letter 'X' and Greek Letter 'Chi'
+Latin Capital Letter X: X (U+0058)
+Greek Capital Letter Chi: Χ (U+03A7)
+Latin Letter 'Y' and Greek Letter 'Upsilon'
+Latin Capital Letter Y: Y (U+0059)
+Greek Capital Letter Upsilon: Υ (U+03A5)
+Latin Letter 'C' and Cyrillic Letter 'Es'
+Latin Capital Letter C: C (U+0043)
+Cyrillic Capital Letter Es: С (U+0421)
+Latin Letter 'a' and Cyrillic Letter 'a'
+Latin Small Letter a: a (U+0061)
+Cyrillic Small Letter a: а (U+0430)
+Latin Letter 'e' and Cyrillic Letter 'e'
+Latin Small Letter e: e (U+0065)
+Cyrillic Small Letter e: е (U+0435)
+Latin Letter 'o' and Cyrillic Letter 'o'
+Latin Small Letter o: o (U+006F)
+Cyrillic Small Letter o: о (U+043E)
+Latin Letter 'p' and Cyrillic Letter 'er'
+Latin Small Letter p: p (U+0070)
+Cyrillic Small Letter er: р (U+0440)
+Latin Letter 'y' and Cyrillic Letter 'u'
+Latin Small Letter y: y (U+0079)
+Cyrillic Small Letter u: у (U+0443)
+
+```javascript
+// Matching emoji
+const text = "I love 🍕 pizza";
+text.match(/🍕/u);  // Properly matches emoji
+
+// Unicode property escapes
+/\p{Emoji}/u.test("😀");  // true
+```
+
+---
+
+### `y` - Sticky Flag
+**Explanation:** Matches only at the exact position specified by `lastIndex`. Useful for parsing.
+
+```javascript
+const text = "cat cat cat";
+const regex = /cat/y;
+
+regex.lastIndex = 0;
+regex.test(text);     // true (matches at position 0)
+
+regex.lastIndex = 4;
+regex.test(text);     // true (matches at position 4)
+
+regex.lastIndex = 5;
+regex.test(text);     // false (no match at position 5)
+```
+
+---
+
+## 7. Character Classes
+
+### Basic Character Sets
+**Explanation:** Square brackets create a set of characters to match. It matches ANY ONE character from the set.
+
+```javascript
+/[aeiou]/    // Matches any single vowel
+/[0123456789]/ // Matches any single digit
+
+const text = "The cat is cute";
+text.match(/c[au]t/g);  // Returns: ["cat", "cut"]
+```
+
+---
+
+### Character Ranges
+**Explanation:** Use a hyphen to specify a range of characters.
+
+```javascript
+/[a-z]/      // Matches any lowercase letter
+/[A-Z]/      // Matches any uppercase letter
+/[0-9]/      // Matches any digit
+/[a-zA-Z]/   // Matches any letter (upper or lower)
+
+// Example
+const password = "Pass123";
+/[a-z]/.test(password);  // true (has lowercase)
+/[0-9]/.test(password);  // true (has digit)
+```
+
+---
+
+### Combined Ranges
+**Explanation:** Combine multiple ranges in one character class.
+
+```javascript
+/[a-zA-Z0-9]/  // Matches any alphanumeric character
+/[a-z0-9_]/    // Matches lowercase letters, digits, or underscore
+
+// Validating username
+const username = "user_123";
+/^[a-zA-Z0-9_]+$/.test(username);  // true
+```
+
+---
+
+### Negated Character Classes
+**Explanation:** The caret (`^`) inside brackets means "NOT these characters".
+
+```javascript
+/[^0-9]/     // Matches anything that is NOT a digit
+/[^aeiou]/   // Matches anything that is NOT a vowel
+
+// Example: Find non-alphabetic characters
+const text = "Hello, World!";
+text.match(/[^a-zA-Z]/g);  // Returns: [",", " ", "!"]
+```
+
+---
+
+## 8. Quantifiers
+
+### `*` - Zero or More
+**Explanation:** Matches 0 or more occurrences of the preceding element.
+
+```javascript
+/ab*c/   // Matches: "ac", "abc", "abbc", "abbbc"
+         // The 'b' can appear 0 or more times
+
+const text = "ac abc abbc";
+text.match(/ab*c/g);  // Returns: ["ac", "abc", "abbc"]
+```
+
+---
+
+### `+` - One or More
+**Explanation:** Matches 1 or more occurrences. Must appear at least once.
+
+```javascript
+/ab+c/   // Matches: "abc", "abbc", "abbbc"
+         // Does NOT match: "ac" (b must appear at least once)
+
+// Example: Match one or more digits
+const numbers = "1 22 333 4444";
+numbers.match(/\d+/g);  // Returns: ["1", "22", "333", "4444"]
+```
+
+---
+
+### `?` - Zero or One
+**Explanation:** Makes the preceding element optional (0 or 1 occurrence).
+
+```javascript
+/colou?r/  // Matches both: "color" and "colour"
+
+/https?/   // Matches: "http" and "https"
+
+// Example: Optional area code
+const phone = /\(?\d{3}\)?-?\d{3}-?\d{4}/;
+phone.test("(555)123-4567");  // true
+phone.test("555-123-4567");   // true
+```
+
+---
+
+### `{n}` - Exactly n Times
+**Explanation:** Matches exactly n occurrences.
+
+```javascript
+/\d{3}/    // Matches exactly 3 digits: "123", "456"
+/a{5}/     // Matches exactly 5 'a's: "aaaaa"
+
+// Example: ZIP code (5 digits)
+const zipCode = /^\d{5}$/;
+zipCode.test("12345");   // true
+zipCode.test("1234");    // false (only 4 digits)
+```
+
+---
+
+### `{n,}` - n or More Times
+**Explanation:** Matches n or more occurrences.
+
+```javascript
+/\d{3,}/   // Matches 3 or more digits
+           // Matches: "123", "1234", "12345"
+
+// Example: Password with at least 8 characters
+const password = /^.{8,}$/;
+password.test("pass123");   // false (only 7 chars)
+password.test("password1");  // true (9 chars)
+```
+
+---
+
+### `{n,m}` - Between n and m Times
+**Explanation:** Matches between n and m occurrences (inclusive).
+
+```javascript
+/\d{2,4}/  // Matches 2 to 4 digits
+           // Matches: "12", "123", "1234"
+
+// Example: Phone number (10-11 digits)
+const phone = /^\d{10,11}$/;
+phone.test("1234567890");    // true (10 digits)
+phone.test("12345678901");   // true (11 digits)
+phone.test("123456789");     // false (9 digits)
+```
+
+---
+
+## 9. Anchors
+
+### `^` - Start of String
+**Explanation:** Matches the position at the beginning of the string (or line with `m` flag).
+
+```javascript
+/^Hello/   // Matches "Hello" only at the start
+
+const text1 = "Hello World";
+const text2 = "Say Hello";
+
+/^Hello/.test(text1);  // true
+/^Hello/.test(text2);  // false (Hello is not at start)
+```
+
+---
+
+### `$` - End of String
+**Explanation:** Matches the position at the end of the string (or line with `m` flag).
+
+```javascript
+/World$/   // Matches "World" only at the end
+
+const text1 = "Hello World";
+const text2 = "World Hello";
+
+/World$/.test(text1);  // true
+/World$/.test(text2);  // false (World is not at end)
+```
+
+---
+
+### Combined Anchors
+**Explanation:** Use both to match the entire string exactly.
+
+```javascript
+/^Hello$/  // Matches ONLY "Hello" (nothing before or after)
+
+/^Hello$/.test("Hello");        // true
+/^Hello$/.test("Hello World");  // false (extra text)
+/^Hello$/.test("Say Hello");    // false (extra text)
+
+// Example: Exact username validation
+const username = /^[a-zA-Z0-9_]{3,16}$/;
+username.test("john_doe");  // true
+username.test("jo");        // false (too short)
+```
+
+---
+
+### Multiline Mode Example
+```javascript
+const text = `First line
+Second line
+Third line`;
+
+// WITHOUT multiline flag
+text.match(/^S/);       // null (S is not at string start)
+text.match(/line$/g);   // ["line"] (only last line)
+
+// WITH multiline flag
+text.match(/^S/m);      // ["S"] (S at line start)
+text.match(/line$/gm);  // ["line", "line", "line"] (all line ends)
+```
+
+---
+
+## 10. Predefined/Shorthand Character Classes
+
+### `\d` - Digit
+**Explanation:** Matches any digit from 0 to 9. Equivalent to `[0-9]`.
+
+```javascript
+/\d/       // Matches any single digit
+
+const text = "My number is 12345";
+text.match(/\d/g);   // Returns: ["1", "2", "3", "4", "5"]
+text.match(/\d+/);   // Returns: ["12345"] (all digits together)
+
+// Example: Extract phone number
+const phone = "Call me at 555-1234";
+phone.match(/\d{3}-\d{4}/);  // Returns: ["555-1234"]
+```
+
+---
+
+### `\D` - Non-Digit
+**Explanation:** Matches anything that is NOT a digit. Equivalent to `[^0-9]`.
+
+```javascript
+/\D/       // Matches any non-digit character
+
+const text = "Price: $19.99";
+text.match(/\D+/g);  // Returns: ["Price: $", "."]
+
+// Example: Remove all digits
+const mixed = "abc123def456";
+mixed.replace(/\d/g, "");  // Returns: "abcdef"
+```
+
+---
+
+### `\w` - Word Character
+**Explanation:** Matches any alphanumeric character plus underscore. Equivalent to `[A-Za-z0-9_]`.
+
+```javascript
+/\w/       // Matches letters, digits, and underscore
+
+const text = "user_name123";
+text.match(/\w+/);  // Returns: ["user_name123"]
+
+// Example: Validate identifier
+const identifier = /^\w+$/;
+identifier.test("my_var_1");  // true
+identifier.test("my-var");    // false (hyphen not allowed)
+```
+
+---
+
+### `\W` - Non-Word Character
+**Explanation:** Matches anything that is NOT a word character. Equivalent to `[^A-Za-z0-9_]`.
+
+```javascript
+/\W/       // Matches spaces, punctuation, special characters
+
+const text = "Hello, World!";
+text.match(/\W+/g);  // Returns: [", ", "!"]
+
+// Example: Split by non-word characters
+const sentence = "Hello, World! How are you?";
+sentence.split(/\W+/);  // Returns: ["Hello", "World", "How", "are", "you"]
+```
+
+---
+
+### `\s` - Whitespace
+**Explanation:** Matches any whitespace character (space, tab, newline, etc.).
+
+```javascript
+/\s/       // Matches space, tab, newline, etc.
+
+const text = "Hello\tWorld\nNew Line";
+text.match(/\s/g);  // Returns: [" ", "\t", "\n", " "]
+
+// Example: Normalize whitespace
+const messy = "Too    many     spaces";
+messy.replace(/\s+/g, " ");  // Returns: "Too many spaces"
+```
+
+---
+
+### `\S` - Non-Whitespace
+**Explanation:** Matches anything that is NOT whitespace.
+
+```javascript
+/\S/       // Matches any non-whitespace character
+
+const text = "Hello World";
+text.match(/\S+/g);  // Returns: ["Hello", "World"]
+
+// Example: Count words
+const sentence = "The quick brown fox";
+sentence.match(/\S+/g).length;  // Returns: 4
+```
+
+---
+
+## 11. Alternation
+
+**Explanation:** The pipe symbol `|` works like logical OR. It tries to match the pattern on the left, and if that fails, it tries the pattern on the right.
+
+```javascript
+/cat|dog/     // Matches either "cat" or "dog"
+/yes|no/      // Matches either "yes" or "no"
+
+const text = "I have a cat and a dog";
+text.match(/cat|dog/g);  // Returns: ["cat", "dog"]
+```
+
+### Multiple Alternations
+```javascript
+/red|green|blue/  // Matches "red", "green", or "blue"
+
+// Example: Validate file extensions
+const filename = /\.(jpg|jpeg|png|gif)$/i;
+filename.test("photo.jpg");   // true
+filename.test("image.png");   // true
+filename.test("file.txt");    // false
+```
+
+### With Grouping
+```javascript
+/(Mr|Mrs|Ms)\. [A-Z][a-z]+/  // Matches titles with names
+// Matches: "Mr. Smith", "Mrs. Johnson", "Ms. Williams"
+
+const text = "Hello Mr. Smith and Mrs. Johnson";
+text.match(/(Mr|Mrs|Ms)\. \w+/g);  
+// Returns: ["Mr. Smith", "Mrs. Johnson"]
+```
+
+---
+
+## 12. Groups and Capturing
+
+### Capturing Groups `(...)`
+**Explanation:** Parentheses group parts of a pattern and capture the matched text for later use.
+
+```javascript
+/(\d{3})-(\d{3})-(\d{4})/  // Captures phone number parts
+
+const phone = "555-123-4567";
+const match = phone.match(/(\d{3})-(\d{3})-(\d{4})/);
+
+console.log(match[0]);  // "555-123-4567" (full match)
+console.log(match[1]);  // "555" (first group)
+console.log(match[2]);  // "123" (second group)
+console.log(match[3]);  // "4567" (third group)
+```
+
+---
+
+### Backreferences `\1, \2`
+**Explanation:** Refers back to captured groups within the same pattern. `\1` refers to first group, `\2` to second, etc.
+
+```javascript
+/(\w+)\s\1/    // Matches repeated words
+// Matches: "the the", "is is", "hello hello"
+
+const text = "This is is a test";
+text.match(/(\w+)\s\1/);  // Returns: ["is is"]
+
+// Example: Find duplicate consecutive words
+const checkDuplicates = /\b(\w+)\s+\1\b/gi;
+"Paris in the the spring".match(checkDuplicates);  // ["the the"]
+```
+
+### HTML Tag Matching
+```javascript
+/<(\w+)>.*<\/\1>/  // Matches opening and closing tags
+// Matches: "<div>content</div>", "<span>text</span>"
+
+const html = "<div>Hello</div>";
+html.match(/<(\w+)>.*<\/\1>/);  // Matches with same tag
+```
+
+---
+
+### Non-Capturing Groups `(?:...)`
+**Explanation:** Groups patterns without capturing them. Useful for grouping with alternation or quantifiers when you don't need to extract the matched text.
+
+```javascript
+/(?:Mr|Mrs|Ms)\. \w+/  // Groups titles but doesn't capture
+
+// Captured version
+const captured = "Mr. Smith".match(/(Mr|Mrs|Ms)\. (\w+)/);
+console.log(captured[1]);  // "Mr"
+console.log(captured[2]);  // "Smith"
+
+// Non-captured version  
+const nonCaptured = "Mr. Smith".match(/(?:Mr|Mrs|Ms)\. (\w+)/);
+console.log(nonCaptured[1]);  // "Smith" (title not captured)
+```
+
+**Why use non-capturing groups?**
+- Performance: Slightly faster, uses less memory
+- Cleaner: When you don't need to extract that part
+- Backreferences: Simplifies numbering of captured groups
+
+---
+
+### Named Capture Groups `(?<name>...)`
+**Explanation:** Assigns names to captured groups for easier reference instead of using numbers.
+
+```javascript
+/(?<year>\d{4})-(?<month>\d{2})-(?<day>\d{2})/
+
+const date = "2024-12-15";
+const match = date.match(/(?<year>\d{4})-(?<month>\d{2})-(?<day>\d{2})/);
+
+console.log(match.groups.year);   // "2024"
+console.log(match.groups.month);  // "12"
+console.log(match.groups.day);    // "15"
+```
+
+### Real-World Example
+```javascript
+const emailRegex = /(?<username>[a-z0-9]+)@(?<domain>[a-z]+\.[a-z]+)/i;
+const email = "john@example.com";
+const match = email.match(emailRegex);
+
+console.log(match.groups.username);  // "john"
+console.log(match.groups.domain);    // "example.com"
+```
+
+---
+
+### Named Backreferences `\k<name>`
+**Explanation:** References named capture groups using their names instead of numbers.
+
+```javascript
+/(?<tag>\w+)>.*<\/\k<tag>/  // Match same tag using name
+
+const html = "<div>content</div>";
+html.match(/<(?<tag>\w+)>.*<\/\k<tag>>/);  // Matches
+
+// Example: Find repeated words with named groups
+const pattern = /\b(?<word>\w+)\s+\k<word>\b/i;
+"The the quick brown".match(pattern);  // ["The the"]
+```
+
+---
+
+## 13. Word Boundaries
+
+### `\b` - Word Boundary
+**Explanation:** Matches the position between a word character (`\w`) and a non-word character. It doesn't match any actual character, just the position.
+
+```javascript
+/\bcat\b/  // Matches "cat" as a whole word only
+
+const text1 = "cat";           // Matches ✓
+const text2 = "The cat sat";   // Matches ✓
+const text3 = "category";      // Does NOT match ✗ (cat is part of word)
+const text4 = "concat";        // Does NOT match ✗ (cat is part of word)
+
+/\bcat\b/.test("cat");       // true
+/\bcat\b/.test("category");  // false
+```
+
+### Practical Examples
+```javascript
+// Find whole word "is"
+const text = "This is an island";
+text.match(/\bis\b/g);  // Returns: ["is"] (not "is" in "island", "This")
+
+// Replace whole word only
+const sentence = "She sells seashells";
+sentence.replace(/\bshe\b/gi, "he");  // "he sells seashells"
+// Notice: doesn't replace "she" in "seashells"
+```
+
+---
+
+### `\B` - Non-Word Boundary
+**Explanation:** Matches positions that are NOT word boundaries. Either both sides are word characters, or both sides are non-word characters.
+
+```javascript
+/\Bcat\B/  // Matches "cat" only when surrounded by word characters
+
+const text1 = "category";    // Does NOT match (c at start)
+const text2 = "concatenate"; // Matches ✓ (cat in middle)
+const text3 = "cat";         // Does NOT match (boundaries on both sides)
+
+// Example: Find partial matches
+const text = "education, educational, educator";
+text.match(/\Beduca/g);  // Matches "educa" in "educational", "educator"
+                         // Not "education" (starts at word boundary)
+```
+
+### Comparison Example
+```javascript
+const text = "cat category concatenate";
+
+text.match(/cat/g);      // ["cat", "cat", "cat"] (all occurrences)
+text.match(/\bcat/g);    // ["cat", "cat"] (starts with cat)
+text.match(/cat\b/g);    // ["cat", "cat"] (ends with cat)
+text.match(/\bcat\b/g);  // ["cat"] (only exact word)
+text.match(/\Bcat\B/g);  // ["cat"] (only in concatenate)
+```
+
+---
+
+## 14. Lookaheads and Lookbehinds (Lookarounds)
+
+**Key Concept:** Lookarounds are assertions. They check if a pattern exists at a certain position WITHOUT including it in the match. They look ahead or behind the current position.
+
+---
+
+### Positive Lookahead `(?=...)`
+**Explanation:** Checks if the pattern ahead matches, but doesn't include it in the result.
+
+**Syntax:** `pattern1(?=pattern2)` - Match pattern1 only if followed by pattern2
+
+```javascript
+/\d+(?= dollars)/  // Matches numbers followed by " dollars"
+
+const text = "I have 100 dollars and 50 euros";
+text.match(/\d+(?= dollars)/);  // Returns: ["100"]
+                                 // Matches 100, not 50 (not followed by " dollars")
+```
+
+### Practical Examples
+```javascript
+// Password must contain a digit (lookahead)
+const hasDigit = /(?=.*\d)/;
+hasDigit.test("password");   // false
+hasDigit.test("password1");  // true
+
+// Extract filename without extension
+const filename = "document.pdf";
+filename.match(/\w+(?=\.)/);  // Returns: ["document"]
+
+// Match word followed by punctuation (don't include punctuation)
+const text = "Hello, World!";
+text.match(/\w+(?=[,!.])/g);  // Returns: ["Hello", "World"]
+```
+
+---
+
+### Negative Lookahead `(?!...)`
+**Explanation:** Checks that the pattern ahead does NOT match.
+
+**Syntax:** `pattern1(?!pattern2)` - Match pattern1 only if NOT followed by pattern2
+
+```javascript
+/\d+(?! dollars)/  // Matches numbers NOT followed by " dollars"
+
+const text = "I have 100 dollars and 50 euros";
+text.match(/\d+(?! dollars)/g);  // Returns: ["10", "0", "50"]
+                                  // Note: 100 is split because "10" is followed by "0 dollars"
+```
+
+### Better Example
+```javascript
+// Match numbers not followed by "px"
+const css = "width: 100px; height: 50; margin: 20px";
+css.match(/\d+(?!px)/g);  // Returns: ["50"] (height value)
+
+// Password must NOT be all letters
+const notAllLetters = /^(?!^[a-zA-Z]+$).+/;
+notAllLetters.test("password");   // false (all letters)
+notAllLetters.test("password1");  // true (has digit)
+```
+
+---
+
+### Positive Lookbehind `(?<=...)`
+**Explanation:** Checks if the pattern behind matches, but doesn't include it in the result.
+
+**Syntax:** `(?<=pattern1)pattern2` - Match pattern2 only if preceded by pattern1
+
+```javascript
+/(?<=\$)\d+/  // Matches numbers preceded by $
+
+const text = "Price: $50 and €40";
+text.match(/(?<=\$)\d+/);  // Returns: ["50"]
+                           // Matches 50, not 40 (not preceded by $)
+```
+
+### Practical Examples
+```javascript
+// Extract values after labels
+const data = "Name: John, Age: 30, City: NYC";
+data.match(/(?<=Age: )\d+/);     // Returns: ["30"]
+data.match(/(?<=Name: )\w+/);    // Returns: ["John"]
+
+// Match words after hashtags (don't include #)
+const tweet = "Love #JavaScript and #Coding";
+tweet.match(/(?<=#)\w+/g);  // Returns: ["JavaScript", "Coding"]
+```
+
+---
+
+### Negative Lookbehind `(?<!...)`
+**Explanation:** Checks that the pattern behind does NOT match.
+
+**Syntax:** `(?<!pattern1)pattern2` - Match pattern2 only if NOT preceded by pattern1
+
+```javascript
+/(?<!\$)\d+/  // Matches numbers NOT preceded by $
+
+const text = "Price: $50 and 40 items";
+text.match(/(?<!\$)\d+/g);  // Returns: ["0", "40"]
+                            // Note: careful with how "50" is handled
+```
+
+### Better Example
+```javascript
+// Match numbers not preceded by "$"
+const prices = "Item: 50, Price: $100, Quantity: 25";
+prices.match(/(?<![:\$])\b\d+\b/g);  // Returns: ["50", "25"]
+
+// Match words not preceded by @
+const text = "Contact @john or email john@example.com";
+text.match(/(?<!@)\bjohn\b/gi);  // Returns: ["john"] (from email)
+```
+
+---
+
+### Combining Lookarounds
+**Explanation:** You can combine multiple lookarounds for complex validations.
+
+```javascript
+// Password validation: 8+ chars, has uppercase, lowercase, digit
+const password = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
+
+password.test("weakpass");      // false (no uppercase, no digit)
+password.test("Weak1");         // false (too short)
+password.test("StrongPass1");   // true ✓
+
+// Match numbers between 1-100
+const oneToHundred = /^(?!0)(?!.*\d{3})\d{1,2}$|^100$/;
+oneToHundred.test("0");    // false
+oneToHundred.test("50");   // true
+oneToHundred.test("100");  // true
+oneToHundred.test("101");  // false
+```
+
+### Real-World Example: Currency Formatting
+```javascript
+// Add commas to numbers (lookahead for groups of 3 digits)
+const addCommas = (num) => {
+  return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+};
+
+addCommas(1234567);  // "1,234,567"
+addCommas(1000);     // "1,000"
+```
+
+---
+
+## 15. Debugging Regular Expressions
+
+### Understanding Current Position
+**Explanation:** Regex engines process text character by character. Understanding where the "cursor" is helps debug patterns.
+
+```javascript
+// The regex engine moves through text like this:
+const text = "cat";
+// Position: ^c^a^t^
+//           0 1 2 3
+
+// At position 0: checks if "c" matches
+// At position 1: checks if "a" matches
+// At position 2: checks if "t" matches
+```
+
+---
+
+### Lookahead Placement
+**Explanation:** Lookaheads check ahead but don't move the cursor position.
+
+```javascript
+// BEFORE main pattern: (?=pattern2)pattern1
+/(?=.*\d)(?=.*[A-Z]).{8,}/
+// This checks for:
+// 1. Lookahead: contains digit somewhere ahead
+// 2. Lookahead: contains uppercase somewhere ahead
+// 3. Then match: 8 or more characters
+
+// Execution flow:
+const password = "Pass1234";
+// Position 0: Check (?=.*\d) - looks ahead, finds "1" ✓
+// Position 0: Check (?=.*[A-Z]) - looks ahead, finds "P" ✓
+// Position 0: Match .{8,} - matches "Pass1234" ✓
+```
+
+---
+
+### Lookbehind Placement
+**Explanation:** Lookbehinds check behind the current position.
+
+```javascript
+// AFTER main pattern: pattern1(?<=pattern1)
+// (Though this specific example is redundant)
+
+// More practical: (?<=pattern1)pattern2
+/(?<=@)\w+/  // Match word after @
+
+const text = "@username";
+// Position 0: @
+// Position 1: Check (?<=@) - looks back, finds "@" ✓
+// Position 1: Match \w+ - matches "username" ✓
+```
+
+---
+
+### Debugging Tips
+
+**1. Test patterns incrementally:**
+```javascript
+// Build complex patterns step by step
+const text = "user@example.com";
+
+// Step 1: Match anything
+/.*/.test(text);  // true
+
+// Step 2: Add username part
+/\w+/.test(text);  // true
+
+// Step 3: Add @ symbol
+/\w+@/.test(text);  // true
+
+// Step 4: Complete email
+/\w+@\w+\.\w+/.test(text);  // true
+```
+
+**2. Use online tools:**
+- regex101.com - Shows step-by-step execution
+- regexr.com - Visual pattern tester
+- debuggex.com - Railroad diagrams
+
+**3. Common debugging mistakes:**
+```javascript
+// WRONG: Forgetting to escape special characters
+/my.email@test.com/  // Matches "myXemailXtestYcom" (dots match anything)
+// RIGHT:
+/my\.email@test\.com/
+
+// WRONG: Greedy matching issues
+const html = "<div>Hello</div><div>World</div>";
+html.match(/<div>.*<\/div>/);  // Matches entire string
+// RIGHT: Use non-greedy
+html.match(/<div>.*?<\/div>/);  // Matches "<div>Hello</div>"
+
+// WRONG: Missing anchors
+/\d{3}/.test("abc12345xyz");  // true (finds 123)
+// RIGHT: Use anchors for exact match
+/^\d{3}$/.test("abc12345xyz");  // false
+```
+
+**4. Test with edge cases:**
+```javascript
+const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+
+// Test normal cases
+emailRegex.test("user@example.com");  // true
+
+// Test edge cases
+emailRegex.test("user..name@example.com");  // true (but invalid!)
+emailRegex.test("@example.com");  // false ✓
+emailRegex.test("user@");  // false ✓
+emailRegex.test("user@example");  // false ✓
+```
+
+---
+
+## 16. Greedy vs Lazy Quantifiers
+
+### Greedy Quantifiers (default)
+**Explanation:** By default, quantifiers are greedy - they match as much text as possible while still allowing the overall pattern to match.
+
+```javascript
+// Greedy: *, +, ?, {n,}, {n,m}
+const text = "<div>Hello</div><div>World</div>";
+
+text.match(/<div>.*<\/div>/);  
+// Returns: ["<div>Hello</div><div>World</div>"]
+// Matches from first <div> to LAST </div>
+
+// Another example
+const numbers = "123456789";
+numbers.match(/\d{3,6}/);  // Returns: ["123456"] (matches 6, not 3)
+```
+
+---
+
+### Lazy (Non-Greedy) Quantifiers
+**Explanation:** Add `?` after a quantifier to make it lazy - it matches as little text as possible.
+
+```javascript
+// Lazy: *?, +?, ??, {n,}?, {n,m}?
+const text = "<div>Hello</div><div>World</div>";
+
+text.match(/<div>.*?<\/div>/g);  
+// Returns: ["<div>Hello</div>", "<div>World</div>"]
+// Matches minimal text between tags
+
+// Another example
+const numbers = "123456789";
+numbers.match(/\d{3,6}?/);  // Returns: ["123"] (matches 3, minimum)
+```
+
+---
+
+### Comparison Examples
+```javascript
+// Extracting quoted text
+
+// GREEDY
+const text1 = 'He said "Hello" and "Goodbye"';
+text1.match(/".*"/);  
+// Returns: ['"Hello" and "Goodbye"'] (too much!)
+
+// LAZY
+text1.match(/".*?"/g);  
+// Returns: ['"Hello"', '"Goodbye"'] (correct!)
+
+// HTML parsing
+
+// GREEDY
+const html = "<p>First</p><p>Second</p>";
+html.match(/<p>.*<\/p>/);  
+// Returns: ["<p>First</p><p>Second</p>"]
+
+// LAZY
+html.match(/<p>.*?<\/p>/g);  
+// Returns: ["<p>First</p>", "<p>Second</p>"]
+```
+
+---
+
+### When to use each:
+
+**Use Greedy when:**
+- You want to match the longest possible string
+- You're matching single instances
+
+**Use Lazy when:**
+- You're parsing structured data (HTML, XML)
+- You want multiple individual matches
+- You're working with delimiters
+
+```javascript
+// Practical example: Extract all attributes
+const html = '<img src="photo.jpg" alt="Photo" width="300">';
+
+// Lazy is essential here
+html.match(/\w+=".*?"/g);  
+// Returns: ['src="photo.jpg"', 'alt="Photo"', 'width="300"']
+
+// Greedy would fail
+html.match(/\w+=".*"/g);  
+// Returns: ['src="photo.jpg" alt="Photo" width="300"'] (wrong!)
+```
+
+---
+
+## 17. Common Regex Patterns (Real-World Examples)
+
+### Email Validation
+```javascript
+// Basic email validation
+const emailBasic = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+emailBasic.test("user@example.com");  // true
+
+// More comprehensive
+const emailComplex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+emailComplex.test("user.name+tag@example.co.uk");  // true
+
+// With validation for common mistakes
+const emailStrict = /^(?!.*\.\.)(?!.*\.$)[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+```
+
+---
+
+### Phone Numbers
+```javascript
+// US phone number formats
+const phoneUS = /^(\+1)?[-.\s]?(\(?\d{3}\)?)?[-.\s]?\d{3}[-.\s]?\d{4}$/;
+
+phoneUS.test("555-123-4567");      // true
+phoneUS.test("(555) 123-4567");    // true
+phoneUS.test("+1-555-123-4567");   // true
+phoneUS.test("5551234567");        // true
+
+// Extract phone number parts
+const phoneExtract = /(\d{3})[-.\s]?(\d{3})[-.\s]?(\d{4})/;
+const match = "555-123-4567".match(phoneExtract);
+console.log(match[1], match[2], match[3]);  // "555" "123" "4567"
+```
+
+---
+
+### URLs
+```javascript
+// Basic URL
+const urlBasic = /^https?:\/\/[^\s]+$/;
+urlBasic.test("https://example.com");  // true
+
+// Comprehensive URL with optional parts
+const urlComplex = /^(https?:\/\/)?(www\.)?[a-zA-Z0-9-]+\.[a-zA-Z]{2,}(\/[^\s]*)?$/;
+
+urlComplex.test("https://www.example.com/path");  // true
+urlComplex.test("example.com");                   // true
+urlComplex.test("www.example.com/path/to/page");  // true
+
+// Extract URL parts
+const urlParts = /^(https?):\/\/(www\.)?([a-zA-Z0-9-]+)\.([a-zA-Z]{2,})(\/.*)?$/;
+const url = "https://www.example.com/path";
+const parts = url.match(urlParts);
+console.log(parts[1]);  // "https" (protocol)
+console.log(parts[3]);  // "example" (domain)
+console.log(parts[5]);  // "/path" (path)
+```
+
+---
+
+### Passwords
+```javascript
+// Minimum 8 chars, at least one uppercase, one lowercase, one digit
+const passwordStrong = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
+
+passwordStrong.test("password");      // false (no uppercase, no digit)
+passwordStrong.test("Password");      // false (no digit)
+passwordStrong.test("Password1");     // true ✓
+
+// With special character requirement
+const passwordVeryStrong = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&]).{8,}$/;
+
+passwordVeryStrong.test("Password1");   // false (no special char)
+passwordVeryStrong.test("Password1!");  // true ✓
+```
+
+---
+
+### Credit Card Numbers
+```javascript
+// Visa, MasterCard, American Express, Discover
+const creditCard = /^(?:4[0-9]{12}(?:[0-9]{3})?|5[1-5][0-9]{14}|3[47][0-9]{13}|6(?:011|5[0-9]{2})[0-9]{12})$/;
+
+// With optional spaces or dashes
+const creditCardFormatted = /^(\d{4}[-\s]?){3}\d{4}$/;
+
+creditCardFormatted.test("1234-5678-9012-3456");  // true
+creditCardFormatted.test("1234 5678 9012 3456");  // true
+creditCardFormatted.test("1234567890123456");     // true
+
+// Remove formatting
+const number = "1234-5678-9012-3456";
+const cleaned = number.replace(/[-\s]/g, "");  // "1234567890123456"
+```
+
+---
+
+### Dates
+```javascript
+// YYYY-MM-DD format
+const dateISO = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
+
+dateISO.test("2024-12-15");  // true
+dateISO.test("2024-13-01");  // false (invalid month)
+dateISO.test("2024-12-32");  // false (invalid day)
+
+// MM/DD/YYYY format
+const dateUS = /^(0[1-9]|1[0-2])\/(0[1-9]|[12]\d|3[01])\/\d{4}$/;
+
+dateUS.test("12/15/2024");  // true
+dateUS.test("13/01/2024");  // false (invalid month)
+
+// Extract date parts
+const dateExtract = /^(\d{4})-(\d{2})-(\d{2})$/;
+const match = "2024-12-15".match(dateExtract);
+console.log(match[1], match[2], match[3]);  // "2024" "12" "15"
+```
+
+---
+
+### HTML/XML Tags
+```javascript
+// Match opening and closing tags
+const htmlTag = /<([a-z]+)([^>]*)>(.*?)<\/\1>/gi;
+
+const html = "<div class='box'>Content</div>";
+html.match(htmlTag);  // ["<div class='box'>Content</div>"]
+
+// Extract tag names
+const tagNames = /<\/?([a-z]+)[^>]*>/gi;
+"<div><p>Text</p></div>".match(tagNames);  
+// Returns: ["<div>", "<p>", "</p>", "</div>"]
+
+// Remove all HTML tags
+const stripTags = (html) => html.replace(/<[^>]*>/g, "");
+stripTags("<p>Hello <b>World</b></p>");  // "Hello World"
+```
+
+---
+
+### IP Addresses
+```javascript
+// IPv4 address
+const ipv4 = /^((25[0-5]|2[0-4]\d|1\d{2}|[1-9]?\d)\.){3}(25[0-5]|2[0-4]\d|1\d{2}|[1-9]?\d)$/;
+
+ipv4.test("192.168.1.1");    // true
+ipv4.test("255.255.255.255"); // true
+ipv4.test("256.1.1.1");       // false (256 is out of range)
+ipv4.test("1.1.1");           // false (not enough octets)
+
+// IPv6 address (simplified)
+const ipv6 = /^([0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}$/;
+
+ipv6.test("2001:0db8:85a3:0000:0000:8a2e:0370:7334");  // true
+```
+
+---
+
+### Usernames
+```javascript
+// 3-16 characters, alphanumeric and underscore, must start with letter
+const username = /^[a-zA-Z][a-zA-Z0-9_]{2,15}$/;
+
+username.test("john_doe");   // true
+username.test("user123");    // true
+username.test("123user");    // false (starts with number)
+username.test("ab");         // false (too short)
+username.test("user-name");  // false (hyphen not allowed)
+```
+
+---
+
+### File Paths
+```javascript
+// File extension
+const fileExt = /\.([a-zA-Z0-9]+)$/;
+"document.pdf".match(fileExt)[1];  // "pdf"
+
+// Get filename without extension
+const filename = /^(.+)\.([^.]+)$/;
+const match = "document.pdf".match(filename);
+console.log(match[1]);  // "document"
+console.log(match[2]);  // "pdf"
+
+// Validate image files
+const imageFile = /\.(jpg|jpeg|png|gif|webp|svg)$/i;
+imageFile.test("photo.jpg");   // true
+imageFile.test("image.PNG");   // true (case insensitive)
+imageFile.test("file.txt");    // false
+```
+
+---
+
+### Social Media Handles
+```javascript
+// Twitter/X handle
+const twitterHandle = /^@?[a-zA-Z0-9_]{1,15}$/;
+
+twitterHandle.test("@username");  // true
+twitterHandle.test("username");   // true
+twitterHandle.test("user_123");   // true
+
+// Hashtag
+const hashtag = /^#[a-zA-Z0-9_]+$/;
+
+hashtag.test("#JavaScript");  // true
+hashtag.test("#coding_2024"); // true
+hashtag.test("#123");         // true
+```
+
+---
+
+### Hex Color Codes
+```javascript
+// 3 or 6 digit hex colors
+const hexColor = /^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/;
+
+hexColor.test("#FF5733");  // true
+hexColor.test("#F57");     // true (shorthand)
+hexColor.test("#ff5733");  // true (lowercase)
+hexColor.test("#GG5733");  // false (invalid characters)
+hexColor.test("FF5733");   // false (missing #)
+
+// Extract RGB values from hex
+const hexToRgb = (hex) => {
+  const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+  return result ? {
+    r: parseInt(result[1], 16),
+    g: parseInt(result[2], 16),
+    b: parseInt(result[3], 16)
+  } : null;
+};
+
+hexToRgb("#FF5733");  // {r: 255, g: 87, b: 51}
+```
+
+---
+
+## 18. Performance Tips
+
+### 1. Be Specific
+```javascript
+// SLOW: Too general
+/.*test.*/.test(veryLongString);
+
+// FAST: More specific
+/\btest\b/.test(veryLongString);
+```
+
+---
+
+### 2. Use Non-Capturing Groups
+```javascript
+// SLOWER: Captures when not needed
+/(foo|bar|baz)+/.test(text);
+
+// FASTER: Non-capturing
+/(?:foo|bar|baz)+/.test(text);
+```
+
+---
+
+### 3. Anchor Your Patterns
+```javascript
+// SLOWER: Searches entire string
+/hello/.test(veryLongString);
+
+// FASTER: Fails quickly if not at start
+/^hello/.test(veryLongString);
+```
+
+---
+
+### 4. Avoid Catastrophic Backtracking
+```javascript
+// DANGEROUS: Can cause exponential time
+/(a+)+b/.test("aaaaaaaaaaaaaaaaaaaaaaaac");  // Very slow!
+
+// SAFE: Use possessive quantifiers or be more specific
+/a+b/.test(text);
+```
+
+---
+
+### 5. Use String Methods When Possible
+```javascript
+// SLOWER: Using regex for simple tasks
+/test/.test(string);
+
+// FASTER: String methods
+string.includes("test");
+
+// SLOWER: Regex for simple replacement
+string.replace(/foo/g, "bar");
+
+// FASTER: String method
+string.replaceAll("foo", "bar");
+```
+
+---
+
+## 19. Best Practices Summary
+
+### ✅ DO:
+- Use anchors (`^`, `# Regular Expressions - Complete Reference Guide with Explanations
+
+## Regex Fundamentals
+
+### 1. Delimiters
+**Explanation:** Delimiters are special characters that mark where your regex pattern begins and ends. In different programming languages, these can vary.
+
+**Examples:**
+- JavaScript: `/pattern/` (forward slashes)
+- Python: `r'pattern'` (string with r prefix)
+- PHP: `/pattern/` or `#pattern#`
+
+```javascript
+// JavaScript example
+const regex = /hello/;
+```
+
+---
+
+### 2. Literal Characters
+**Explanation:** These are ordinary characters that match themselves exactly. They don't have any special meaning in regex.
+
+**Examples:**
+```javascript
+/cat/        // Matches "cat"
+/hello123/   // Matches "hello123"
+/John/       // Matches "John"
+```
+
+**Use Case:** When you want to find exact text matches.
+
+---
+
+### 3. Meta-Characters
+**Explanation:** Special characters that have specific functions in regex rather than matching themselves literally.
+
+**The 12 Meta-Characters:** `. ^ $ * + ? { } [ ] \ | ( )`
+
+```javascript
+/./      // Dot has special meaning (matches any character)
+/\./     // Backslash escapes it to match literal dot
+```
+
+---
+
+### 4. Dot (`.`) Metacharacter
+**Explanation:** The dot matches ANY single character except line breaks (newlines).
+
+**Examples:**
+```javascript
+/c.t/    // Matches: "cat", "cot", "c9t", "c@t"
+         // Does NOT match: "ct" (needs a character between)
+
+/a.b.c/  // Matches: "a1b2c", "axbyc"
+```
+
+**Real-world use:**
+```javascript
+const text = "The cat and the cot are here.";
+text.match(/c.t/g);  // Returns: ["cat", "cot"]
+```
+
+---
+
+### 5. Backslash (`\`) Metacharacter
+**Explanation:** The backslash serves two purposes:
+1. **Escape special characters** to treat them literally
+2. **Create special sequences** for common patterns
+
+**Examples:**
+```javascript
+// Escaping special characters
+/\./     // Matches literal dot "."
+/\*/     // Matches literal asterisk "*"
+/\(/     // Matches literal parenthesis "("
+
+// Special sequences
+/\n/     // Matches newline
+/\t/     // Matches tab
+/\d/     // Matches any digit
+```
+
+**Real-world use:**
+```javascript
+const price = "Price: $19.99";
+price.match(/\$\d+\.\d+/);  // Matches: "$19.99"
+```
+
+---
+
+## 6. Flags/Modifiers
+
+### `g` - Global Flag
+**Explanation:** Without `g`, regex stops after finding the first match. With `g`, it finds all matches.
+
+```javascript
+const text = "cat bat cat rat";
+
+// WITHOUT global flag
+text.match(/cat/);     // Returns: ["cat"] (only first match)
+
+// WITH global flag
+text.match(/cat/g);    // Returns: ["cat", "cat"] (all matches)
+```
+
+---
+
+### `i` - Case-Insensitive Flag
+**Explanation:** Makes the pattern match regardless of letter case.
+
+```javascript
+const text = "Hello HELLO hello";
+
+// Case-sensitive (default)
+text.match(/hello/g);   // Returns: ["hello"] (only lowercase)
+
+// Case-insensitive
+text.match(/hello/gi);  // Returns: ["Hello", "HELLO", "hello"]
+```
+
+---
+
+### `m` - Multi-line Flag
+**Explanation:** Changes how `^` and `$` anchors work. With `m`, they match at line breaks, not just string start/end.
+
+```javascript
+const text = `First line
+Second line
+Third line`;
+
+// WITHOUT multiline
+text.match(/^S/);      // Returns: null (S is not at string start)
+
+// WITH multiline
+text.match(/^S/m);     // Returns: ["S"] (S is at line start)
+```
+
+---
+
+### `s` - DotAll Flag
+**Explanation:** Allows the dot (`.`) to match newline characters, which it normally doesn't.
+
+```javascript
+const text = "Hello\nWorld";
+
+// WITHOUT dotAll
+text.match(/Hello.World/);   // Returns: null
+
+// WITH dotAll
+text.match(/Hello.World/s);  // Returns: ["Hello\nWorld"]
+```
+
+---
+
+### `u` - Unicode Flag
+**Explanation:** Enables proper handling of Unicode characters, including emojis and special symbols.
+
+```javascript
+// Matching emoji
+const text = "I love 🍕 pizza";
+text.match(/🍕/u);  // Properly matches emoji
+
+// Unicode property escapes
+/\p{Emoji}/u.test("😀");  // true
+```
+
+---
+
+### `y` - Sticky Flag
+**Explanation:** Matches only at the exact position specified by `lastIndex`. Useful for parsing.
+
+```javascript
+const text = "cat cat cat";
+const regex = /cat/y;
+
+regex.lastIndex = 0;
+regex.test(text);     // true (matches at position 0)
+
+regex.lastIndex = 4;
+regex.test(text);     // true (matches at position 4)
+
+regex.lastIndex = 5;
+regex.test(text);     // false (no match at position 5)
+```
+
+---
+
+## 7. Character Classes
+
+### Basic Character Sets
+**Explanation:** Square brackets create a set of characters to match. It matches ANY ONE character from the set.
+
+```javascript
+/[aeiou]/    // Matches any single vowel
+/[0123456789]/ // Matches any single digit
+
+const text = "The cat is cute";
+text.match(/c[au]t/g);  // Returns: ["cat", "cut"]
+```
+
+---
+
+### Character Ranges
+**Explanation:** Use a hyphen to specify a range of characters.
+
+```javascript
+/[a-z]/      // Matches any lowercase letter
+/[A-Z]/      // Matches any uppercase letter
+/[0-9]/      // Matches any digit
+/[a-zA-Z]/   // Matches any letter (upper or lower)
+
+// Example
+const password = "Pass123";
+/[a-z]/.test(password);  // true (has lowercase)
+/[0-9]/.test(password);  // true (has digit)
+```
+
+---
+
+### Combined Ranges
+**Explanation:** Combine multiple ranges in one character class.
+
+```javascript
+/[a-zA-Z0-9]/  // Matches any alphanumeric character
+/[a-z0-9_]/    // Matches lowercase letters, digits, or underscore
+
+// Validating username
+const username = "user_123";
+/^[a-zA-Z0-9_]+$/.test(username);  // true
+```
+
+---
+
+### Negated Character Classes
+**Explanation:** The caret (`^`) inside brackets means "NOT these characters".
+
+```javascript
+/[^0-9]/     // Matches anything that is NOT a digit
+/[^aeiou]/   // Matches anything that is NOT a vowel
+
+// Example: Find non-alphabetic characters
+const text = "Hello, World!";
+text.match(/[^a-zA-Z]/g);  // Returns: [",", " ", "!"]
+```
+
+---
+
+## 8. Quantifiers
+
+### `*` - Zero or More
+**Explanation:** Matches 0 or more occurrences of the preceding element.
+
+```javascript
+/ab*c/   // Matches: "ac", "abc", "abbc", "abbbc"
+         // The 'b' can appear 0 or more times
+
+const text = "ac abc abbc";
+text.match(/ab*c/g);  // Returns: ["ac", "abc", "abbc"]
+```
+
+---
+
+### `+` - One or More
+**Explanation:** Matches 1 or more occurrences. Must appear at least once.
+
+```javascript
+/ab+c/   // Matches: "abc", "abbc", "abbbc"
+         // Does NOT match: "ac" (b must appear at least once)
+
+// Example: Match one or more digits
+const numbers = "1 22 333 4444";
+numbers.match(/\d+/g);  // Returns: ["1", "22", "333", "4444"]
+```
+
+---
+
+### `?` - Zero or One
+**Explanation:** Makes the preceding element optional (0 or 1 occurrence).
+
+```javascript
+/colou?r/  // Matches both: "color" and "colour"
+
+/https?/   // Matches: "http" and "https"
+
+// Example: Optional area code
+const phone = /\(?\d{3}\)?-?\d{3}-?\d{4}/;
+phone.test("(555)123-4567");  // true
+phone.test("555-123-4567");   // true
+```
+
+---
+
+### `{n}` - Exactly n Times
+**Explanation:** Matches exactly n occurrences.
+
+```javascript
+/\d{3}/    // Matches exactly 3 digits: "123", "456"
+/a{5}/     // Matches exactly 5 'a's: "aaaaa"
+
+// Example: ZIP code (5 digits)
+const zipCode = /^\d{5}$/;
+zipCode.test("12345");   // true
+zipCode.test("1234");    // false (only 4 digits)
+```
+
+---
+
+### `{n,}` - n or More Times
+**Explanation:** Matches n or more occurrences.
+
+```javascript
+/\d{3,}/   // Matches 3 or more digits
+           // Matches: "123", "1234", "12345"
+
+// Example: Password with at least 8 characters
+const password = /^.{8,}$/;
+password.test("pass123");   // false (only 7 chars)
+password.test("password1");  // true (9 chars)
+```
+
+---
+
+### `{n,m}` - Between n and m Times
+**Explanation:** Matches between n and m occurrences (inclusive).
+
+```javascript
+/\d{2,4}/  // Matches 2 to 4 digits
+           // Matches: "12", "123", "1234"
+
+// Example: Phone number (10-11 digits)
+const phone = /^\d{10,11}$/;
+phone.test("1234567890");    // true (10 digits)
+phone.test("12345678901");   // true (11 digits)
+phone.test("123456789");     // false (9 digits)
+```
+
+---
+
+## 9. Anchors
+
+### `^` - Start of String
+**Explanation:** Matches the position at the beginning of the string (or line with `m` flag).
+
+```javascript
+/^Hello/   // Matches "Hello" only at the start
+
+const text1 = "Hello World";
+const text2 = "Say Hello";
+
+/^Hello/.test(text1);  // true
+/^Hello/.test(text2);  // false (Hello is not at start)
+```
+
+---
+
+### `$` - End of String
+**Explanation:** Matches the position at the end of the string (or line with `m` flag).
+
+```javascript
+/World$/   // Matches "World" only at the end
+
+const text1 = "Hello World";
+const text2 = "World Hello";
+
+/World$/.test(text1);  // true
+/World$/.test(text2);  // false (World is not at end)
+```
+
+---
+
+### Combined Anchors
+**Explanation:** Use both to match the entire string exactly.
+
+```javascript
+/^Hello$/  // Matches ONLY "Hello" (nothing before or after)
+
+/^Hello$/.test("Hello");        // true
+/^Hello$/.test("Hello World");  // false (extra text)
+/^Hello$/.test("Say Hello");    // false (extra text)
+
+// Example: Exact username validation
+const username = /^[a-zA-Z0-9_]{3,16}$/;
+username.test("john_doe");  // true
+username.test("jo");        // false (too short)
+```
+
+---
+
+### Multiline Mode Example
+```javascript
+const text = `First line
+Second line
+Third line`;
+
+// WITHOUT multiline flag
+text.match(/^S/);       // null (S is not at string start)
+text.match(/line$/g);   // ["line"] (only last line)
+
+// WITH multiline flag
+text.match(/^S/m);      // ["S"] (S at line start)
+text.match(/line$/gm);  // ["line", "line", "line"] (all line ends)
+```
+
+---
+
+## 10. Predefined/Shorthand Character Classes
+
+### `\d` - Digit
+**Explanation:** Matches any digit from 0 to 9. Equivalent to `[0-9]`.
+
+```javascript
+/\d/       // Matches any single digit
+
+const text = "My number is 12345";
+text.match(/\d/g);   // Returns: ["1", "2", "3", "4", "5"]
+text.match(/\d+/);   // Returns: ["12345"] (all digits together)
+
+// Example: Extract phone number
+const phone = "Call me at 555-1234";
+phone.match(/\d{3}-\d{4}/);  // Returns: ["555-1234"]
+```
+
+---
+
+### `\D` - Non-Digit
+**Explanation:** Matches anything that is NOT a digit. Equivalent to `[^0-9]`.
+
+```javascript
+/\D/       // Matches any non-digit character
+
+const text = "Price: $19.99";
+text.match(/\D+/g);  // Returns: ["Price: $", "."]
+
+// Example: Remove all digits
+const mixed = "abc123def456";
+mixed.replace(/\d/g, "");  // Returns: "abcdef"
+```
+
+---
+
+### `\w` - Word Character
+**Explanation:** Matches any alphanumeric character plus underscore. Equivalent to `[A-Za-z0-9_]`.
+
+```javascript
+/\w/       // Matches letters, digits, and underscore
+
+const text = "user_name123";
+text.match(/\w+/);  // Returns: ["user_name123"]
+
+// Example: Validate identifier
+const identifier = /^\w+$/;
+identifier.test("my_var_1");  // true
+identifier.test("my-var");    // false (hyphen not allowed)
+```
+
+---
+
+### `\W` - Non-Word Character
+**Explanation:** Matches anything that is NOT a word character. Equivalent to `[^A-Za-z0-9_]`.
+
+```javascript
+/\W/       // Matches spaces, punctuation, special characters
+
+const text = "Hello, World!";
+text.match(/\W+/g);  // Returns: [", ", "!"]
+
+// Example: Split by non-word characters
+const sentence = "Hello, World! How are you?";
+sentence.split(/\W+/);  // Returns: ["Hello", "World", "How", "are", "you"]
+```
+
+---
+
+### `\s` - Whitespace
+**Explanation:** Matches any whitespace character (space, tab, newline, etc.).
+
+```javascript
+/\s/       // Matches space, tab, newline, etc.
+
+const text = "Hello\tWorld\nNew Line";
+text.match(/\s/g);  // Returns: [" ", "\t", "\n", " "]
+
+// Example: Normalize whitespace
+const messy = "Too    many     spaces";
+messy.replace(/\s+/g, " ");  // Returns: "Too many spaces"
+```
+
+---
+
+### `\S` - Non-Whitespace
+**Explanation:** Matches anything that is NOT whitespace.
+
+```javascript
+/\S/       // Matches any non-whitespace character
+
+const text = "Hello World";
+text.match(/\S+/g);  // Returns: ["Hello", "World"]
+
+// Example: Count words
+const sentence = "The quick brown fox";
+sentence.match(/\S+/g).length;  // Returns: 4
+```
+
+---
+
+## 11. Alternation
+
+**Explanation:** The pipe symbol `|` works like logical OR. It tries to match the pattern on the left, and if that fails, it tries the pattern on the right.
+
+```javascript
+/cat|dog/     // Matches either "cat" or "dog"
+/yes|no/      // Matches either "yes" or "no"
+
+const text = "I have a cat and a dog";
+text.match(/cat|dog/g);  // Returns: ["cat", "dog"]
+```
+
+### Multiple Alternations
+```javascript
+/red|green|blue/  // Matches "red", "green", or "blue"
+
+// Example: Validate file extensions
+const filename = /\.(jpg|jpeg|png|gif)$/i;
+filename.test("photo.jpg");   // true
+filename.test("image.png");   // true
+filename.test("file.txt");    // false
+```
+
+### With Grouping
+```javascript
+/(Mr|Mrs|Ms)\. [A-Z][a-z]+/  // Matches titles with names
+// Matches: "Mr. Smith", "Mrs. Johnson", "Ms. Williams"
+
+const text = "Hello Mr. Smith and Mrs. Johnson";
+text.match(/(Mr|Mrs|Ms)\. \w+/g);  
+// Returns: ["Mr. Smith", "Mrs. Johnson"]
+```
+
+---
+
+## 12. Groups and Capturing
+
+### Capturing Groups `(...)`
+**Explanation:** Parentheses group parts of a pattern and capture the matched text for later use.
+
+```javascript
+/(\d{3})-(\d{3})-(\d{4})/  // Captures phone number parts
+
+const phone = "555-123-4567";
+const match = phone.match(/(\d{3})-(\d{3})-(\d{4})/);
+
+console.log(match[0]);  // "555-123-4567" (full match)
+console.log(match[1]);  // "555" (first group)
+console.log(match[2]);  // "123" (second group)
+console.log(match[3]);  // "4567" (third group)
+```
+
+---
+
+### Backreferences `\1, \2`
+**Explanation:** Refers back to captured groups within the same pattern. `\1` refers to first group, `\2` to second, etc.
+
+```javascript
+/(\w+)\s\1/    // Matches repeated words
+// Matches: "the the", "is is", "hello hello"
+
+const text = "This is is a test";
+text.match(/(\w+)\s\1/);  // Returns: ["is is"]
+
+// Example: Find duplicate consecutive words
+const checkDuplicates = /\b(\w+)\s+\1\b/gi;
+"Paris in the the spring".match(checkDuplicates);  // ["the the"]
+```
+
+### HTML Tag Matching
+```javascript
+/<(\w+)>.*<\/\1>/  // Matches opening and closing tags
+// Matches: "<div>content</div>", "<span>text</span>"
+
+const html = "<div>Hello</div>";
+html.match(/<(\w+)>.*<\/\1>/);  // Matches with same tag
+```
+
+---
+
+### Non-Capturing Groups `(?:...)`
+**Explanation:** Groups patterns without capturing them. Useful for grouping with alternation or quantifiers when you don't need to extract the matched text.
+
+```javascript
+/(?:Mr|Mrs|Ms)\. \w+/  // Groups titles but doesn't capture
+
+// Captured version
+const captured = "Mr. Smith".match(/(Mr|Mrs|Ms)\. (\w+)/);
+console.log(captured[1]);  // "Mr"
+console.log(captured[2]);  // "Smith"
+
+// Non-captured version  
+const nonCaptured = "Mr. Smith".match(/(?:Mr|Mrs|Ms)\. (\w+)/);
+console.log(nonCaptured[1]);  // "Smith" (title not captured)
+```
+
+**Why use non-capturing groups?**
+- Performance: Slightly faster, uses less memory
+- Cleaner: When you don't need to extract that part
+- Backreferences: Simplifies numbering of captured groups
+
+---
+
+### Named Capture Groups `(?<name>...)`
+**Explanation:** Assigns names to captured groups for easier reference instead of using numbers.
+
+```javascript
+/(?<year>\d{4})-(?<month>\d{2})-(?<day>\d{2})/
+
+const date = "2024-12-15";
+const match = date.match(/(?<year>\d{4})-(?<month>\d{2})-(?<day>\d{2})/);
+
+console.log(match.groups.year);   // "2024"
+console.log(match.groups.month);  // "12"
+console.log(match.groups.day);    // "15"
+```
+
+### Real-World Example
+```javascript
+const emailRegex = /(?<username>[a-z0-9]+)@(?<domain>[a-z]+\.[a-z]+)/i;
+const email = "john@example.com";
+const match = email.match(emailRegex);
+
+console.log(match.groups.username);  // "john"
+console.log(match.groups.domain);    // "example.com"
+```
+
+---
+
+### Named Backreferences `\k<name>`
+**Explanation:** References named capture groups using their names instead of numbers.
+
+```javascript
+/(?<tag>\w+)>.*<\/\k<tag>/  // Match same tag using name
+
+const html = "<div>content</div>";
+html.match(/<(?<tag>\w+)>.*<\/\k<tag>>/);  // Matches
+
+// Example: Find repeated words with named groups
+const pattern = /\b(?<word>\w+)\s+\k<word>\b/i;
+"The the quick brown".match(pattern);  // ["The the"]
+```
+
+---
+
+## 13. Word Boundaries
+
+### `\b` - Word Boundary
+**Explanation:** Matches the position between a word character (`\w`) and a non-word character. It doesn't match any actual character, just the position.
+
+```javascript
+/\bcat\b/  // Matches "cat" as a whole word only
+
+const text1 = "cat";           // Matches ✓
+const text2 = "The cat sat";   // Matches ✓
+const text3 = "category";      // Does NOT match ✗ (cat is part of word)
+const text4 = "concat";        // Does NOT match ✗ (cat is part of word)
+
+/\bcat\b/.test("cat");       // true
+/\bcat\b/.test("category");  // false
+```
+
+### Practical Examples
+```javascript
+// Find whole word "is"
+const text = "This is an island";
+text.match(/\bis\b/g);  // Returns: ["is"] (not "is" in "island", "This")
+
+// Replace whole word only
+const sentence = "She sells seashells";
+sentence.replace(/\bshe\b/gi, "he");  // "he sells seashells"
+// Notice: doesn't replace "she" in "seashells"
+```
+
+---
+
+### `\B` - Non-Word Boundary
+**Explanation:** Matches positions that are NOT word boundaries. Either both sides are word characters, or both sides are non-word characters.
+
+```javascript
+/\Bcat\B/  // Matches "cat" only when surrounded by word characters
+
+const text1 = "category";    // Does NOT match (c at start)
+const text2 = "concatenate"; // Matches ✓ (cat in middle)
+const text3 = "cat";         // Does NOT match (boundaries on both sides)
+
+// Example: Find partial matches
+const text = "education, educational, educator";
+text.match(/\Beduca/g);  // Matches "educa" in "educational", "educator"
+                         // Not "education" (starts at word boundary)
+```
+
+### Comparison Example
+```javascript
+const text = "cat category concatenate";
+
+text.match(/cat/g);      // ["cat", "cat", "cat"] (all occurrences)
+text.match(/\bcat/g);    // ["cat", "cat"] (starts with cat)
+text.match(/cat\b/g);    // ["cat", "cat"] (ends with cat)
+text.match(/\bcat\b/g);  // ["cat"] (only exact word)
+text.match(/\Bcat\B/g);  // ["cat"] (only in concatenate)
+```
+
+---
+
+## 14. Lookaheads and Lookbehinds (Lookarounds)
+
+**Key Concept:** Lookarounds are assertions. They check if a pattern exists at a certain position WITHOUT including it in the match. They look ahead or behind the current position.
+
+---
+
+### Positive Lookahead `(?=...)`
+**Explanation:** Checks if the pattern ahead matches, but doesn't include it in the result.
+
+**Syntax:** `pattern1(?=pattern2)` - Match pattern1 only if followed by pattern2
+
+```javascript
+/\d+(?= dollars)/  // Matches numbers followed by " dollars"
+
+const text = "I have 100 dollars and 50 euros";
+text.match(/\d+(?= dollars)/);  // Returns: ["100"]
+                                 // Matches 100, not 50 (not followed by " dollars")
+```
+
+### Practical Examples
+```javascript
+// Password must contain a digit (lookahead)
+const hasDigit = /(?=.*\d)/;
+hasDigit.test("password");   // false
+hasDigit.test("password1");  // true
+
+// Extract filename without extension
+const filename = "document.pdf";
+filename.match(/\w+(?=\.)/);  // Returns: ["document"]
+
+// Match word followed by punctuation (don't include punctuation)
+const text = "Hello, World!";
+text.match(/\w+(?=[,!.])/g);  // Returns: ["Hello", "World"]
+```
+
+---
+
+### Negative Lookahead `(?!...)`
+**Explanation:** Checks that the pattern ahead does NOT match.
+
+**Syntax:** `pattern1(?!pattern2)` - Match pattern1 only if NOT followed by pattern2
+
+```javascript
+/\d+(?! dollars)/  // Matches numbers NOT followed by " dollars"
+
+const text = "I have 100 dollars and 50 euros";
+text.match(/\d+(?! dollars)/g);  // Returns: ["10", "0", "50"]
+                                  // Note: 100 is split because "10" is followed by "0 dollars"
+```
+
+### Better Example
+```javascript
+// Match numbers not followed by "px"
+const css = "width: 100px; height: 50; margin: 20px";
+css.match(/\d+(?!px)/g);  // Returns: ["50"] (height value)
+
+// Password must NOT be all letters
+const notAllLetters = /^(?!^[a-zA-Z]+$).+/;
+notAllLetters.test("password");   // false (all letters)
+notAllLetters.test("password1");  // true (has digit)
+```
+
+---
+
+### Positive Lookbehind `(?<=...)`
+**Explanation:** Checks if the pattern behind matches, but doesn't include it in the result.
+
+**Syntax:** `(?<=pattern1)pattern2` - Match pattern2 only if preceded by pattern1
+
+```javascript
+/(?<=\$)\d+/  // Matches numbers preceded by $
+
+const text = "Price: $50 and €40";
+text.match(/(?<=\$)\d+/);  // Returns: ["50"]
+                           // Matches 50, not 40 (not preceded by $)
+```
+
+### Practical Examples
+```javascript
+// Extract values after labels
+const data = "Name: John, Age: 30, City: NYC";
+data.match(/(?<=Age: )\d+/);     // Returns: ["30"]
+data.match(/(?<=Name: )\w+/);    // Returns: ["John"]
+
+// Match words after hashtags (don't include #)
+const tweet = "Love #JavaScript and #Coding";
+tweet.match(/(?<=#)\w+/g);  // Returns: ["JavaScript", "Coding"]
+```
+
+---
+
+### Negative Lookbehind `(?<!...)`
+**Explanation:** Checks that the pattern behind does NOT match.
+
+**Syntax:** `(?<!pattern1)pattern2` - Match pattern2 only if NOT preceded by pattern1
+
+```javascript
+/(?<!\$)\d+/  // Matches numbers NOT preceded by $
+
+const text = "Price: $50 and 40 items";
+text.match(/(?<!\$)\d+/g);  // Returns: ["0", "40"]
+                            // Note: careful with how "50" is handled
+```
+
+### Better Example
+```javascript
+// Match numbers not preceded by "$"
+const prices = "Item: 50, Price: $100, Quantity: 25";
+prices.match(/(?<![:\$])\b\d+\b/g);  // Returns: ["50", "25"]
+
+// Match words not preceded by @
+const text = "Contact @john or email john@example.com";
+text.match(/(?<!@)\bjohn\b/gi);  // Returns: ["john"] (from email)
+```
+
+---
+
+### Combining Lookarounds
+**Explanation:** You can combine multiple lookarounds for complex validations.
+
+```javascript
+// Password validation: 8+ chars, has uppercase, lowercase, digit
+const password = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
+
+password.test("weakpass");      // false (no uppercase, no digit)
+password.test("Weak1");         // false (too short)
+password.test("StrongPass1");   // true ✓
+
+// Match numbers between 1-100
+const oneToHundred = /^(?!0)(?!.*\d{3})\d{1,2}$|^100$/;
+oneToHundred.test("0");    // false
+oneToHundred.test("50");   // true
+oneToHundred.test("100");  // true
+oneToHundred.test("101");  // false
+```
+
+### Real-World Example: Currency Formatting
+```javascript
+// Add commas to numbers (lookahead for groups of 3 digits)
+const addCommas = (num) => {
+  return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+};
+
+addCommas(1234567);  // "1,234,567"
+addCommas(1000);     // "1,000"
+```
+
+---
+
+## 15. Debugging Regular Expressions
+
+### Understanding Current Position
+**Explanation:** Regex engines process text character by character. Understanding where the "cursor" is helps debug patterns.
+
+```javascript
+// The regex engine moves through text like this:
+const text = "cat";
+// Position: ^c^a^t^
+//           0 1 2 3
+
+// At position 0: checks if "c" matches
+// At position 1: checks if "a" matches
+// At position 2: checks if "t" matches
+```
+
+---
+
+### Lookahead Placement
+**Explanation:** Lookaheads check ahead but don't move the cursor position.
+
+```javascript
+// BEFORE main pattern: (?=pattern2)pattern1
+/(?=.*\d)(?=.*[A-Z]).{8,}/
+// This checks for:
+// 1. Lookahead: contains digit somewhere ahead
+// 2. Lookahead: contains uppercase somewhere ahead
+// 3. Then match: 8 or more characters
+
+// Execution flow:
+const password = "Pass1234";
+// Position 0: Check (?=.*\d) - looks ahead, finds "1" ✓
+// Position 0: Check (?=.*[A-Z]) - looks ahead, finds "P" ✓
+// Position 0: Match .{8,} - matches "Pass1234" ✓
+```
+
+---
+
+### Lookbehind Placement
+**Explanation:** Lookbehinds check behind the current position.
+
+```javascript
+// AFTER main pattern: pattern1(?<=pattern1)
+// (Though this specific example is redundant)
+
+// More practical: (?<=pattern1)pattern2
+/(?<=@)\w+/  // Match word after @
+
+const text = "@username";
+// Position 0: @
+// Position 1: Check (?<=@) - looks back, finds "@" ✓
+// Position 1: Match \w+ - matches "username" ✓
+```
+
+---
+
+### Debugging Tips
+
+**1. Test patterns incrementally:**
+```javascript
+// Build complex patterns step by step
+const text = "user@example.com";
+
+) when you need exact matches
+- Use non-capturing groups `(?:)` when you don't need the captured value
+- Test with edge cases and unusual input
+- Use lazy quantifiers when parsing structured data
+- Comment complex patterns (in code, not in the regex itself)
+- Use named capture groups for clarity
+- Validate regex patterns before using in production
+
+### ❌ DON'T:
+- Use regex for complex HTML/XML parsing (use a proper parser)
+- Forget to escape special characters in user input
+- Make overly complex patterns (break them into steps)
+- Use greedy quantifiers with open-ended input
+- Rely on regex alone for security validation
+- Forget about performance with large texts
+- Use regex when simple string methods would work
+
+---
+
+## 20. Quick Reference Table
+
+| Pattern | Meaning | Example |
+|---------|---------|---------|
+| `.` | Any character except newline | `/a.c/` matches "abc", "a9c" |
+| `\d` | Digit [0-9] | `/\d+/` matches "123" |
+| `\D` | Non-digit | `/\D+/` matches "abc" |
+| `\w` | Word character [A-Za-z0-9_] | `/\w+/` matches "user_1" |
+| `\W` | Non-word character | `/\W+/` matches "@#$" |
+| `\s` | Whitespace | `/\s+/` matches " \t\n" |
+| `\S` | Non-whitespace | `/\S+/` matches "text" |
+| `^` | Start of string/line | `/^Hello/` |
+| `# Regular Expressions - Complete Reference Guide with Explanations
+
+## Regex Fundamentals
+
+### 1. Delimiters
+**Explanation:** Delimiters are special characters that mark where your regex pattern begins and ends. In different programming languages, these can vary.
+
+**Examples:**
+- JavaScript: `/pattern/` (forward slashes)
+- Python: `r'pattern'` (string with r prefix)
+- PHP: `/pattern/` or `#pattern#`
+
+```javascript
+// JavaScript example
+const regex = /hello/;
+```
+
+---
+
+### 2. Literal Characters
+**Explanation:** These are ordinary characters that match themselves exactly. They don't have any special meaning in regex.
+
+**Examples:**
+```javascript
+/cat/        // Matches "cat"
+/hello123/   // Matches "hello123"
+/John/       // Matches "John"
+```
+
+**Use Case:** When you want to find exact text matches.
+
+---
+
+### 3. Meta-Characters
+**Explanation:** Special characters that have specific functions in regex rather than matching themselves literally.
+
+**The 12 Meta-Characters:** `. ^ $ * + ? { } [ ] \ | ( )`
+
+```javascript
+/./      // Dot has special meaning (matches any character)
+/\./     // Backslash escapes it to match literal dot
+```
+
+---
+
+### 4. Dot (`.`) Metacharacter
+**Explanation:** The dot matches ANY single character except line breaks (newlines).
+
+**Examples:**
+```javascript
+/c.t/    // Matches: "cat", "cot", "c9t", "c@t"
+         // Does NOT match: "ct" (needs a character between)
+
+/a.b.c/  // Matches: "a1b2c", "axbyc"
+```
+
+**Real-world use:**
+```javascript
+const text = "The cat and the cot are here.";
+text.match(/c.t/g);  // Returns: ["cat", "cot"]
+```
+
+---
+
+### 5. Backslash (`\`) Metacharacter
+**Explanation:** The backslash serves two purposes:
+1. **Escape special characters** to treat them literally
+2. **Create special sequences** for common patterns
+
+**Examples:**
+```javascript
+// Escaping special characters
+/\./     // Matches literal dot "."
+/\*/     // Matches literal asterisk "*"
+/\(/     // Matches literal parenthesis "("
+
+// Special sequences
+/\n/     // Matches newline
+/\t/     // Matches tab
+/\d/     // Matches any digit
+```
+
+**Real-world use:**
+```javascript
+const price = "Price: $19.99";
+price.match(/\$\d+\.\d+/);  // Matches: "$19.99"
+```
+
+---
+
+## 6. Flags/Modifiers
+
+### `g` - Global Flag
+**Explanation:** Without `g`, regex stops after finding the first match. With `g`, it finds all matches.
+
+```javascript
+const text = "cat bat cat rat";
+
+// WITHOUT global flag
+text.match(/cat/);     // Returns: ["cat"] (only first match)
+
+// WITH global flag
+text.match(/cat/g);    // Returns: ["cat", "cat"] (all matches)
+```
+
+---
+
+### `i` - Case-Insensitive Flag
+**Explanation:** Makes the pattern match regardless of letter case.
+
+```javascript
+const text = "Hello HELLO hello";
+
+// Case-sensitive (default)
+text.match(/hello/g);   // Returns: ["hello"] (only lowercase)
+
+// Case-insensitive
+text.match(/hello/gi);  // Returns: ["Hello", "HELLO", "hello"]
+```
+
+---
+
+### `m` - Multi-line Flag
+**Explanation:** Changes how `^` and `$` anchors work. With `m`, they match at line breaks, not just string start/end.
+
+```javascript
+const text = `First line
+Second line
+Third line`;
+
+// WITHOUT multiline
+text.match(/^S/);      // Returns: null (S is not at string start)
+
+// WITH multiline
+text.match(/^S/m);     // Returns: ["S"] (S is at line start)
+```
+
+---
+
+### `s` - DotAll Flag
+**Explanation:** Allows the dot (`.`) to match newline characters, which it normally doesn't.
+
+```javascript
+const text = "Hello\nWorld";
+
+// WITHOUT dotAll
+text.match(/Hello.World/);   // Returns: null
+
+// WITH dotAll
+text.match(/Hello.World/s);  // Returns: ["Hello\nWorld"]
+```
+
+---
+
+### `u` - Unicode Flag
+**Explanation:** Enables proper handling of Unicode characters, including emojis and special symbols.
+
+```javascript
+// Matching emoji
+const text = "I love 🍕 pizza";
+text.match(/🍕/u);  // Properly matches emoji
+
+// Unicode property escapes
+/\p{Emoji}/u.test("😀");  // true
+```
+
+---
+
+### `y` - Sticky Flag
+**Explanation:** Matches only at the exact position specified by `lastIndex`. Useful for parsing.
+
+```javascript
+const text = "cat cat cat";
+const regex = /cat/y;
+
+regex.lastIndex = 0;
+regex.test(text);     // true (matches at position 0)
+
+regex.lastIndex = 4;
+regex.test(text);     // true (matches at position 4)
+
+regex.lastIndex = 5;
+regex.test(text);     // false (no match at position 5)
+```
+
+---
+
+## 7. Character Classes
+
+### Basic Character Sets
+**Explanation:** Square brackets create a set of characters to match. It matches ANY ONE character from the set.
+
+```javascript
+/[aeiou]/    // Matches any single vowel
+/[0123456789]/ // Matches any single digit
+
+const text = "The cat is cute";
+text.match(/c[au]t/g);  // Returns: ["cat", "cut"]
+```
+
+---
+
+### Character Ranges
+**Explanation:** Use a hyphen to specify a range of characters.
+
+```javascript
+/[a-z]/      // Matches any lowercase letter
+/[A-Z]/      // Matches any uppercase letter
+/[0-9]/      // Matches any digit
+/[a-zA-Z]/   // Matches any letter (upper or lower)
+
+// Example
+const password = "Pass123";
+/[a-z]/.test(password);  // true (has lowercase)
+/[0-9]/.test(password);  // true (has digit)
+```
+
+---
+
+### Combined Ranges
+**Explanation:** Combine multiple ranges in one character class.
+
+```javascript
+/[a-zA-Z0-9]/  // Matches any alphanumeric character
+/[a-z0-9_]/    // Matches lowercase letters, digits, or underscore
+
+// Validating username
+const username = "user_123";
+/^[a-zA-Z0-9_]+$/.test(username);  // true
+```
+
+---
+
+### Negated Character Classes
+**Explanation:** The caret (`^`) inside brackets means "NOT these characters".
+
+```javascript
+/[^0-9]/     // Matches anything that is NOT a digit
+/[^aeiou]/   // Matches anything that is NOT a vowel
+
+// Example: Find non-alphabetic characters
+const text = "Hello, World!";
+text.match(/[^a-zA-Z]/g);  // Returns: [",", " ", "!"]
+```
+
+---
+
+## 8. Quantifiers
+
+### `*` - Zero or More
+**Explanation:** Matches 0 or more occurrences of the preceding element.
+
+```javascript
+/ab*c/   // Matches: "ac", "abc", "abbc", "abbbc"
+         // The 'b' can appear 0 or more times
+
+const text = "ac abc abbc";
+text.match(/ab*c/g);  // Returns: ["ac", "abc", "abbc"]
+```
+
+---
+
+### `+` - One or More
+**Explanation:** Matches 1 or more occurrences. Must appear at least once.
+
+```javascript
+/ab+c/   // Matches: "abc", "abbc", "abbbc"
+         // Does NOT match: "ac" (b must appear at least once)
+
+// Example: Match one or more digits
+const numbers = "1 22 333 4444";
+numbers.match(/\d+/g);  // Returns: ["1", "22", "333", "4444"]
+```
+
+---
+
+### `?` - Zero or One
+**Explanation:** Makes the preceding element optional (0 or 1 occurrence).
+
+```javascript
+/colou?r/  // Matches both: "color" and "colour"
+
+/https?/   // Matches: "http" and "https"
+
+// Example: Optional area code
+const phone = /\(?\d{3}\)?-?\d{3}-?\d{4}/;
+phone.test("(555)123-4567");  // true
+phone.test("555-123-4567");   // true
+```
+
+---
+
+### `{n}` - Exactly n Times
+**Explanation:** Matches exactly n occurrences.
+
+```javascript
+/\d{3}/    // Matches exactly 3 digits: "123", "456"
+/a{5}/     // Matches exactly 5 'a's: "aaaaa"
+
+// Example: ZIP code (5 digits)
+const zipCode = /^\d{5}$/;
+zipCode.test("12345");   // true
+zipCode.test("1234");    // false (only 4 digits)
+```
+
+---
+
+### `{n,}` - n or More Times
+**Explanation:** Matches n or more occurrences.
+
+```javascript
+/\d{3,}/   // Matches 3 or more digits
+           // Matches: "123", "1234", "12345"
+
+// Example: Password with at least 8 characters
+const password = /^.{8,}$/;
+password.test("pass123");   // false (only 7 chars)
+password.test("password1");  // true (9 chars)
+```
+
+---
+
+### `{n,m}` - Between n and m Times
+**Explanation:** Matches between n and m occurrences (inclusive).
+
+```javascript
+/\d{2,4}/  // Matches 2 to 4 digits
+           // Matches: "12", "123", "1234"
+
+// Example: Phone number (10-11 digits)
+const phone = /^\d{10,11}$/;
+phone.test("1234567890");    // true (10 digits)
+phone.test("12345678901");   // true (11 digits)
+phone.test("123456789");     // false (9 digits)
+```
+
+---
+
+## 9. Anchors
+
+### `^` - Start of String
+**Explanation:** Matches the position at the beginning of the string (or line with `m` flag).
+
+```javascript
+/^Hello/   // Matches "Hello" only at the start
+
+const text1 = "Hello World";
+const text2 = "Say Hello";
+
+/^Hello/.test(text1);  // true
+/^Hello/.test(text2);  // false (Hello is not at start)
+```
+
+---
+
+### `$` - End of String
+**Explanation:** Matches the position at the end of the string (or line with `m` flag).
+
+```javascript
+/World$/   // Matches "World" only at the end
+
+const text1 = "Hello World";
+const text2 = "World Hello";
+
+/World$/.test(text1);  // true
+/World$/.test(text2);  // false (World is not at end)
+```
+
+---
+
+### Combined Anchors
+**Explanation:** Use both to match the entire string exactly.
+
+```javascript
+/^Hello$/  // Matches ONLY "Hello" (nothing before or after)
+
+/^Hello$/.test("Hello");        // true
+/^Hello$/.test("Hello World");  // false (extra text)
+/^Hello$/.test("Say Hello");    // false (extra text)
+
+// Example: Exact username validation
+const username = /^[a-zA-Z0-9_]{3,16}$/;
+username.test("john_doe");  // true
+username.test("jo");        // false (too short)
+```
+
+---
+
+### Multiline Mode Example
+```javascript
+const text = `First line
+Second line
+Third line`;
+
+// WITHOUT multiline flag
+text.match(/^S/);       // null (S is not at string start)
+text.match(/line$/g);   // ["line"] (only last line)
+
+// WITH multiline flag
+text.match(/^S/m);      // ["S"] (S at line start)
+text.match(/line$/gm);  // ["line", "line", "line"] (all line ends)
+```
+
+---
+
+## 10. Predefined/Shorthand Character Classes
+
+### `\d` - Digit
+**Explanation:** Matches any digit from 0 to 9. Equivalent to `[0-9]`.
+
+```javascript
+/\d/       // Matches any single digit
+
+const text = "My number is 12345";
+text.match(/\d/g);   // Returns: ["1", "2", "3", "4", "5"]
+text.match(/\d+/);   // Returns: ["12345"] (all digits together)
+
+// Example: Extract phone number
+const phone = "Call me at 555-1234";
+phone.match(/\d{3}-\d{4}/);  // Returns: ["555-1234"]
+```
+
+---
+
+### `\D` - Non-Digit
+**Explanation:** Matches anything that is NOT a digit. Equivalent to `[^0-9]`.
+
+```javascript
+/\D/       // Matches any non-digit character
+
+const text = "Price: $19.99";
+text.match(/\D+/g);  // Returns: ["Price: $", "."]
+
+// Example: Remove all digits
+const mixed = "abc123def456";
+mixed.replace(/\d/g, "");  // Returns: "abcdef"
+```
+
+---
+
+### `\w` - Word Character
+**Explanation:** Matches any alphanumeric character plus underscore. Equivalent to `[A-Za-z0-9_]`.
+
+```javascript
+/\w/       // Matches letters, digits, and underscore
+
+const text = "user_name123";
+text.match(/\w+/);  // Returns: ["user_name123"]
+
+// Example: Validate identifier
+const identifier = /^\w+$/;
+identifier.test("my_var_1");  // true
+identifier.test("my-var");    // false (hyphen not allowed)
+```
+
+---
+
+### `\W` - Non-Word Character
+**Explanation:** Matches anything that is NOT a word character. Equivalent to `[^A-Za-z0-9_]`.
+
+```javascript
+/\W/       // Matches spaces, punctuation, special characters
+
+const text = "Hello, World!";
+text.match(/\W+/g);  // Returns: [", ", "!"]
+
+// Example: Split by non-word characters
+const sentence = "Hello, World! How are you?";
+sentence.split(/\W+/);  // Returns: ["Hello", "World", "How", "are", "you"]
+```
+
+---
+
+### `\s` - Whitespace
+**Explanation:** Matches any whitespace character (space, tab, newline, etc.).
+
+```javascript
+/\s/       // Matches space, tab, newline, etc.
+
+const text = "Hello\tWorld\nNew Line";
+text.match(/\s/g);  // Returns: [" ", "\t", "\n", " "]
+
+// Example: Normalize whitespace
+const messy = "Too    many     spaces";
+messy.replace(/\s+/g, " ");  // Returns: "Too many spaces"
+```
+
+---
+
+### `\S` - Non-Whitespace
+**Explanation:** Matches anything that is NOT whitespace.
+
+```javascript
+/\S/       // Matches any non-whitespace character
+
+const text = "Hello World";
+text.match(/\S+/g);  // Returns: ["Hello", "World"]
+
+// Example: Count words
+const sentence = "The quick brown fox";
+sentence.match(/\S+/g).length;  // Returns: 4
+```
+
+---
+
+## 11. Alternation
+
+**Explanation:** The pipe symbol `|` works like logical OR. It tries to match the pattern on the left, and if that fails, it tries the pattern on the right.
+
+```javascript
+/cat|dog/     // Matches either "cat" or "dog"
+/yes|no/      // Matches either "yes" or "no"
+
+const text = "I have a cat and a dog";
+text.match(/cat|dog/g);  // Returns: ["cat", "dog"]
+```
+
+### Multiple Alternations
+```javascript
+/red|green|blue/  // Matches "red", "green", or "blue"
+
+// Example: Validate file extensions
+const filename = /\.(jpg|jpeg|png|gif)$/i;
+filename.test("photo.jpg");   // true
+filename.test("image.png");   // true
+filename.test("file.txt");    // false
+```
+
+### With Grouping
+```javascript
+/(Mr|Mrs|Ms)\. [A-Z][a-z]+/  // Matches titles with names
+// Matches: "Mr. Smith", "Mrs. Johnson", "Ms. Williams"
+
+const text = "Hello Mr. Smith and Mrs. Johnson";
+text.match(/(Mr|Mrs|Ms)\. \w+/g);  
+// Returns: ["Mr. Smith", "Mrs. Johnson"]
+```
+
+---
+
+## 12. Groups and Capturing
+
+### Capturing Groups `(...)`
+**Explanation:** Parentheses group parts of a pattern and capture the matched text for later use.
+
+```javascript
+/(\d{3})-(\d{3})-(\d{4})/  // Captures phone number parts
+
+const phone = "555-123-4567";
+const match = phone.match(/(\d{3})-(\d{3})-(\d{4})/);
+
+console.log(match[0]);  // "555-123-4567" (full match)
+console.log(match[1]);  // "555" (first group)
+console.log(match[2]);  // "123" (second group)
+console.log(match[3]);  // "4567" (third group)
+```
+
+---
+
+### Backreferences `\1, \2`
+**Explanation:** Refers back to captured groups within the same pattern. `\1` refers to first group, `\2` to second, etc.
+
+```javascript
+/(\w+)\s\1/    // Matches repeated words
+// Matches: "the the", "is is", "hello hello"
+
+const text = "This is is a test";
+text.match(/(\w+)\s\1/);  // Returns: ["is is"]
+
+// Example: Find duplicate consecutive words
+const checkDuplicates = /\b(\w+)\s+\1\b/gi;
+"Paris in the the spring".match(checkDuplicates);  // ["the the"]
+```
+
+### HTML Tag Matching
+```javascript
+/<(\w+)>.*<\/\1>/  // Matches opening and closing tags
+// Matches: "<div>content</div>", "<span>text</span>"
+
+const html = "<div>Hello</div>";
+html.match(/<(\w+)>.*<\/\1>/);  // Matches with same tag
+```
+
+---
+
+### Non-Capturing Groups `(?:...)`
+**Explanation:** Groups patterns without capturing them. Useful for grouping with alternation or quantifiers when you don't need to extract the matched text.
+
+```javascript
+/(?:Mr|Mrs|Ms)\. \w+/  // Groups titles but doesn't capture
+
+// Captured version
+const captured = "Mr. Smith".match(/(Mr|Mrs|Ms)\. (\w+)/);
+console.log(captured[1]);  // "Mr"
+console.log(captured[2]);  // "Smith"
+
+// Non-captured version  
+const nonCaptured = "Mr. Smith".match(/(?:Mr|Mrs|Ms)\. (\w+)/);
+console.log(nonCaptured[1]);  // "Smith" (title not captured)
+```
+
+**Why use non-capturing groups?**
+- Performance: Slightly faster, uses less memory
+- Cleaner: When you don't need to extract that part
+- Backreferences: Simplifies numbering of captured groups
+
+---
+
+### Named Capture Groups `(?<name>...)`
+**Explanation:** Assigns names to captured groups for easier reference instead of using numbers.
+
+```javascript
+/(?<year>\d{4})-(?<month>\d{2})-(?<day>\d{2})/
+
+const date = "2024-12-15";
+const match = date.match(/(?<year>\d{4})-(?<month>\d{2})-(?<day>\d{2})/);
+
+console.log(match.groups.year);   // "2024"
+console.log(match.groups.month);  // "12"
+console.log(match.groups.day);    // "15"
+```
+
+### Real-World Example
+```javascript
+const emailRegex = /(?<username>[a-z0-9]+)@(?<domain>[a-z]+\.[a-z]+)/i;
+const email = "john@example.com";
+const match = email.match(emailRegex);
+
+console.log(match.groups.username);  // "john"
+console.log(match.groups.domain);    // "example.com"
+```
+
+---
+
+### Named Backreferences `\k<name>`
+**Explanation:** References named capture groups using their names instead of numbers.
+
+```javascript
+/(?<tag>\w+)>.*<\/\k<tag>/  // Match same tag using name
+
+const html = "<div>content</div>";
+html.match(/<(?<tag>\w+)>.*<\/\k<tag>>/);  // Matches
+
+// Example: Find repeated words with named groups
+const pattern = /\b(?<word>\w+)\s+\k<word>\b/i;
+"The the quick brown".match(pattern);  // ["The the"]
+```
+
+---
+
+## 13. Word Boundaries
+
+### `\b` - Word Boundary
+**Explanation:** Matches the position between a word character (`\w`) and a non-word character. It doesn't match any actual character, just the position.
+
+```javascript
+/\bcat\b/  // Matches "cat" as a whole word only
+
+const text1 = "cat";           // Matches ✓
+const text2 = "The cat sat";   // Matches ✓
+const text3 = "category";      // Does NOT match ✗ (cat is part of word)
+const text4 = "concat";        // Does NOT match ✗ (cat is part of word)
+
+/\bcat\b/.test("cat");       // true
+/\bcat\b/.test("category");  // false
+```
+
+### Practical Examples
+```javascript
+// Find whole word "is"
+const text = "This is an island";
+text.match(/\bis\b/g);  // Returns: ["is"] (not "is" in "island", "This")
+
+// Replace whole word only
+const sentence = "She sells seashells";
+sentence.replace(/\bshe\b/gi, "he");  // "he sells seashells"
+// Notice: doesn't replace "she" in "seashells"
+```
+
+---
+
+### `\B` - Non-Word Boundary
+**Explanation:** Matches positions that are NOT word boundaries. Either both sides are word characters, or both sides are non-word characters.
+
+```javascript
+/\Bcat\B/  // Matches "cat" only when surrounded by word characters
+
+const text1 = "category";    // Does NOT match (c at start)
+const text2 = "concatenate"; // Matches ✓ (cat in middle)
+const text3 = "cat";         // Does NOT match (boundaries on both sides)
+
+// Example: Find partial matches
+const text = "education, educational, educator";
+text.match(/\Beduca/g);  // Matches "educa" in "educational", "educator"
+                         // Not "education" (starts at word boundary)
+```
+
+### Comparison Example
+```javascript
+const text = "cat category concatenate";
+
+text.match(/cat/g);      // ["cat", "cat", "cat"] (all occurrences)
+text.match(/\bcat/g);    // ["cat", "cat"] (starts with cat)
+text.match(/cat\b/g);    // ["cat", "cat"] (ends with cat)
+text.match(/\bcat\b/g);  // ["cat"] (only exact word)
+text.match(/\Bcat\B/g);  // ["cat"] (only in concatenate)
+```
+
+---
+
+## 14. Lookaheads and Lookbehinds (Lookarounds)
+
+**Key Concept:** Lookarounds are assertions. They check if a pattern exists at a certain position WITHOUT including it in the match. They look ahead or behind the current position.
+
+---
+
+### Positive Lookahead `(?=...)`
+**Explanation:** Checks if the pattern ahead matches, but doesn't include it in the result.
+
+**Syntax:** `pattern1(?=pattern2)` - Match pattern1 only if followed by pattern2
+
+```javascript
+/\d+(?= dollars)/  // Matches numbers followed by " dollars"
+
+const text = "I have 100 dollars and 50 euros";
+text.match(/\d+(?= dollars)/);  // Returns: ["100"]
+                                 // Matches 100, not 50 (not followed by " dollars")
+```
+
+### Practical Examples
+```javascript
+// Password must contain a digit (lookahead)
+const hasDigit = /(?=.*\d)/;
+hasDigit.test("password");   // false
+hasDigit.test("password1");  // true
+
+// Extract filename without extension
+const filename = "document.pdf";
+filename.match(/\w+(?=\.)/);  // Returns: ["document"]
+
+// Match word followed by punctuation (don't include punctuation)
+const text = "Hello, World!";
+text.match(/\w+(?=[,!.])/g);  // Returns: ["Hello", "World"]
+```
+
+---
+
+### Negative Lookahead `(?!...)`
+**Explanation:** Checks that the pattern ahead does NOT match.
+
+**Syntax:** `pattern1(?!pattern2)` - Match pattern1 only if NOT followed by pattern2
+
+```javascript
+/\d+(?! dollars)/  // Matches numbers NOT followed by " dollars"
+
+const text = "I have 100 dollars and 50 euros";
+text.match(/\d+(?! dollars)/g);  // Returns: ["10", "0", "50"]
+                                  // Note: 100 is split because "10" is followed by "0 dollars"
+```
+
+### Better Example
+```javascript
+// Match numbers not followed by "px"
+const css = "width: 100px; height: 50; margin: 20px";
+css.match(/\d+(?!px)/g);  // Returns: ["50"] (height value)
+
+// Password must NOT be all letters
+const notAllLetters = /^(?!^[a-zA-Z]+$).+/;
+notAllLetters.test("password");   // false (all letters)
+notAllLetters.test("password1");  // true (has digit)
+```
+
+---
+
+### Positive Lookbehind `(?<=...)`
+**Explanation:** Checks if the pattern behind matches, but doesn't include it in the result.
+
+**Syntax:** `(?<=pattern1)pattern2` - Match pattern2 only if preceded by pattern1
+
+```javascript
+/(?<=\$)\d+/  // Matches numbers preceded by $
+
+const text = "Price: $50 and €40";
+text.match(/(?<=\$)\d+/);  // Returns: ["50"]
+                           // Matches 50, not 40 (not preceded by $)
+```
+
+### Practical Examples
+```javascript
+// Extract values after labels
+const data = "Name: John, Age: 30, City: NYC";
+data.match(/(?<=Age: )\d+/);     // Returns: ["30"]
+data.match(/(?<=Name: )\w+/);    // Returns: ["John"]
+
+// Match words after hashtags (don't include #)
+const tweet = "Love #JavaScript and #Coding";
+tweet.match(/(?<=#)\w+/g);  // Returns: ["JavaScript", "Coding"]
+```
+
+---
+
+### Negative Lookbehind `(?<!...)`
+**Explanation:** Checks that the pattern behind does NOT match.
+
+**Syntax:** `(?<!pattern1)pattern2` - Match pattern2 only if NOT preceded by pattern1
+
+```javascript
+/(?<!\$)\d+/  // Matches numbers NOT preceded by $
+
+const text = "Price: $50 and 40 items";
+text.match(/(?<!\$)\d+/g);  // Returns: ["0", "40"]
+                            // Note: careful with how "50" is handled
+```
+
+### Better Example
+```javascript
+// Match numbers not preceded by "$"
+const prices = "Item: 50, Price: $100, Quantity: 25";
+prices.match(/(?<![:\$])\b\d+\b/g);  // Returns: ["50", "25"]
+
+// Match words not preceded by @
+const text = "Contact @john or email john@example.com";
+text.match(/(?<!@)\bjohn\b/gi);  // Returns: ["john"] (from email)
+```
+
+---
+
+### Combining Lookarounds
+**Explanation:** You can combine multiple lookarounds for complex validations.
+
+```javascript
+// Password validation: 8+ chars, has uppercase, lowercase, digit
+const password = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
+
+password.test("weakpass");      // false (no uppercase, no digit)
+password.test("Weak1");         // false (too short)
+password.test("StrongPass1");   // true ✓
+
+// Match numbers between 1-100
+const oneToHundred = /^(?!0)(?!.*\d{3})\d{1,2}$|^100$/;
+oneToHundred.test("0");    // false
+oneToHundred.test("50");   // true
+oneToHundred.test("100");  // true
+oneToHundred.test("101");  // false
+```
+
+### Real-World Example: Currency Formatting
+```javascript
+// Add commas to numbers (lookahead for groups of 3 digits)
+const addCommas = (num) => {
+  return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+};
+
+addCommas(1234567);  // "1,234,567"
+addCommas(1000);     // "1,000"
+```
+
+---
+
+## 15. Debugging Regular Expressions
+
+### Understanding Current Position
+**Explanation:** Regex engines process text character by character. Understanding where the "cursor" is helps debug patterns.
+
+```javascript
+// The regex engine moves through text like this:
+const text = "cat";
+// Position: ^c^a^t^
+//           0 1 2 3
+
+// At position 0: checks if "c" matches
+// At position 1: checks if "a" matches
+// At position 2: checks if "t" matches
+```
+
+---
+
+### Lookahead Placement
+**Explanation:** Lookaheads check ahead but don't move the cursor position.
+
+```javascript
+// BEFORE main pattern: (?=pattern2)pattern1
+/(?=.*\d)(?=.*[A-Z]).{8,}/
+// This checks for:
+// 1. Lookahead: contains digit somewhere ahead
+// 2. Lookahead: contains uppercase somewhere ahead
+// 3. Then match: 8 or more characters
+
+// Execution flow:
+const password = "Pass1234";
+// Position 0: Check (?=.*\d) - looks ahead, finds "1" ✓
+// Position 0: Check (?=.*[A-Z]) - looks ahead, finds "P" ✓
+// Position 0: Match .{8,} - matches "Pass1234" ✓
+```
+
+---
+
+### Lookbehind Placement
+**Explanation:** Lookbehinds check behind the current position.
+
+```javascript
+// AFTER main pattern: pattern1(?<=pattern1)
+// (Though this specific example is redundant)
+
+// More practical: (?<=pattern1)pattern2
+/(?<=@)\w+/  // Match word after @
+
+const text = "@username";
+// Position 0: @
+// Position 1: Check (?<=@) - looks back, finds "@" ✓
+// Position 1: Match \w+ - matches "username" ✓
+```
+
+---
+
+### Debugging Tips
+
+**1. Test patterns incrementally:**
+```javascript
+// Build complex patterns step by step
+const text = "user@example.com";
+
+ | End of string/line | `/World$/` |
+| `*` | 0 or more | `/ab*c/` matches "ac", "abc", "abbc" |
+| `+` | 1 or more | `/ab+c/` matches "abc", "abbc" |
+| `?` | 0 or 1 (optional) | `/colou?r/` matches "color", "colour" |
+| `{n}` | Exactly n times | `/\d{3}/` matches "123" |
+| `{n,}` | n or more times | `/\d{3,}/` matches "123", "1234" |
+| `{n,m}` | Between n and m times | `/\d{2,4}/` matches "12", "123", "1234" |
+| `[abc]` | Character class (a or b or c) | `/[aeiou]/` matches vowels |
+| `[^abc]` | Negated class (not a, b, or c) | `/[^0-9]/` matches non-digits |
+| `[a-z]` | Range | `/[a-z]/` matches lowercase |
+| `\|` | Alternation (OR) | `/cat\|dog/` matches "cat" or "dog" |
+| `()` | Capturing group | `/(\d{3})-(\d{4})/` |
+| `(?:)` | Non-capturing group | `/(?:Mr\|Mrs)\. \w+/` |
+| `(?<name>)` | Named capture group | `/(?<year>\d{4})/` |
+| `\1, \2` | Backreference | `/(\w+) \1/` matches "the the" |
+| `(?=)` | Positive lookahead | `/\d+(?= dollars)/` |
+| `(?!)` | Negative lookahead | `/\d+(?! dollars)/` |
+| `(?<=)` | Positive lookbehind | `/(?<=\$)\d+/` |
+| `(?<!)` | Negative lookbehind | `/(?<!\$)\d+/` |
+| `\b` | Word boundary | `/\bcat\b/` matches "cat" not "category" |
+| `\B` | Non-word boundary | `/\Bcat\B/` matches "cat" in "concatenate" |
+
+---
+
+## 21. Testing Your Knowledge
+
+Try these exercises:
+
+**Exercise 1:** Write a regex that matches valid hex color codes (both 3 and 6 digits)
+<details>
+<summary>Solution</summary>
+
+```javascript
+/^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/
+```
+</details>
+
+**Exercise 2:** Extract all email addresses from a text
+<details>
+<summary>Solution</summary>
+
+```javascript
+const emailRegex = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g;
+text.match(emailRegex);
+```
+</details>
+
+**Exercise 3:** Validate a strong password (8+ chars, uppercase, lowercase, digit, special char)
+<details>
+<summary>Solution</summary>
+
+```javascript
+/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/
+```
+</details>
+
+**Exercise 4:** Replace all repeated words in a sentence
+<details>
+<summary>Solution</summary>
+
+```javascript
+const fixRepeats = (text) => text.replace(/\b(\w+)\s+\1\b/gi, '$1');
+fixRepeats("The the cat sat on the the mat"); // "The cat sat on the mat"
+```
+</details>
+
+---
+
+## Conclusion
+
+Regular expressions are a powerful tool for text processing and pattern matching. While they can seem cryptic at first, understanding the building blocks and practicing with real-world examples will make them an invaluable part of your programming toolkit.
+
+Remember:
+- Start simple and build complexity gradually
+- Test thoroughly with various inputs
+- Use online tools for visualization and debugging
+- Don't use regex where simpler string methods suffice
+- Document complex patterns for future reference
+
+Happy pattern matching! 🎯
